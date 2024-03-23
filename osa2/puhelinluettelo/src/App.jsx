@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import personService from './services/persons'
 
-const Person = ({ person }) => {
+const Person = ({ person, handleDeletePerson }) => {
+  const deletebuttontext = "delete"
+
   return (
-      <li>{person.name} {person.number}</li>
+      <li>{person.name} {person.number} <button onClick={handleDeletePerson}>{deletebuttontext}</button></li>
   )
 }
 
-const Persons = ({ personsToShow }) => {
+const Persons = ({ personsToShow, handleDeletePerson }) => {
   return personsToShow.map(person =>
-    <Person key={person.name} person={person} />
+    <Person key={person.name} person={person} handleDeletePerson={() => handleDeletePerson(person.id)} />
   )
 }
 
@@ -53,36 +55,103 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
   const [search, setSearch] = useState('')
 
+  const setPersonsWithSort = (persons) => 
+  {
+    //Sort mutatoiva, tässä tapauksessa ok (?). Kopioiva versio -> toSorted
+    persons.sort((a, b) => {
+      const nameA = a.name.toUpperCase(); // ignore upper and lowercase
+      const nameB = b.name.toUpperCase(); // ignore upper and lowercase
+      if (nameA < nameB) {
+        return -1;
+      }
+      if (nameA > nameB) {
+        return 1;
+      }
+    
+      // names must be equal
+      return 0;
+    })
+    setPersons(persons)
+  }
+
   useEffect(() => {
-    console.log('effect')
-    axios
-      .get('http://localhost:3001/persons')
-      .then(response => {
-        console.log('promise fulfilled')
-        setPersons(response.data)
+    personService
+      .getAll()
+      .then(initialPersons => {
+        setPersonsWithSort(initialPersons)
       })
   }, [])
-  console.log('render', persons.length, 'persons')
 
   const checkIfStringEmpty = (string) => !string || string.length === 0
 
   const addPerson = (event) => {
     event.preventDefault()
+
     if (checkIfStringEmpty(newName)) {
       alert(`Please add a name`);
-    } else if (checkIfStringEmpty(newNumber)) {
+      return
+    }
+
+    if (checkIfStringEmpty(newNumber)) {
       alert(`Please add a number`);
-    } else if (persons.find((person) => person.name === newName) != undefined) {
-      alert(`${newName} is already added to phonebook`);
+      return
+    }
+
+    var person = persons.find((person) => person.name === newName)
+    
+    if (person != undefined) {
+      if (window.confirm(`${person.name} is already added to phonebook, replace the old number with new one?`)) {
+        const personObject = {
+          name: newName,
+          number: newNumber
+        }
+        personService
+          .update(person.id, personObject)
+          .then(returnedPerson => {
+            const newPersons = persons.filter(p => p.id !== person.id)
+            //Push käsittääkseni ok koska taulukkoa ei ole vielä asetettu tilaan, ei tarvetta palauttaa uutta taulukkoa
+            newPersons.push(returnedPerson)
+            setPersonsWithSort(newPersons)
+            setNewName('')
+            setNewNumber('')
+          })
+          .catch(error => {
+            alert(
+              `the person '${person.name}' was already deleted from server`
+            )
+            setPersons(persons.filter(p => p.id !== person.id))
+          })
+    }
     } else {
       const personObject = {
         name: newName,
         number: newNumber
       }
     
-      setPersons(persons.concat(personObject))
-      setNewName('')
-      setNewNumber('')
+      personService
+      .create(personObject)
+      .then(returnedPerson => {
+        setPersonsWithSort(persons.concat(returnedPerson))
+        setNewName('')
+        setNewNumber('')
+      })
+    }
+  }
+
+  const deletePerson = id => {
+    const person = persons.find(p => p.id === id)
+    if (window.confirm(`Delete ${person.name} ?`)) {
+      personService
+      .deleteObj(id)
+      .then(() => {
+        setPersons(persons.filter(p => p.id !== id))
+      })
+      .catch(error => {
+        alert(
+          `the person '${person.name}' was already deleted from server`
+        )
+        setPersons(persons.filter(p => p.id !== id))
+      })
     }
   }
 
@@ -114,7 +183,7 @@ const App = () => {
         <PersonForm newName={newName} handleNameChange={handleNameChange} newNumber={newNumber} handleNumberChange={handleNumberChange}/>
       </form>
       <h2>Numbers</h2>
-      <Persons personsToShow={personsToShow} />
+      <Persons personsToShow={personsToShow} handleDeletePerson={deletePerson} />
     </div>
   )
 
