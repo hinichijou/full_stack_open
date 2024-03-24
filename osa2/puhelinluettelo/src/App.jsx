@@ -49,12 +49,25 @@ const PersonForm = ({ newName, handleNameChange, newNumber, handleNumberChange, 
   )
 }
 
+const Notification = ({ message, classname }) => {
+  if (message === null) {
+    return null
+  }
+
+  return (
+    <div className={classname}>
+      {message}
+    </div>
+  )
+}
+
 const App = () => {
   const [persons, setPersons] = useState([]) 
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [search, setSearch] = useState('')
-
+  const [successState, setSuccessMessage] = useState({ message:null, msgTimeoutId:null})
+  const [errorState, setErrorMessage] = useState({ message:null, msgTimeoutId:null})
   const setPersonsWithSort = (persons) => 
   {
     //Sort mutatoiva, tässä tapauksessa ok (?). Kopioiva versio -> toSorted
@@ -114,11 +127,10 @@ const App = () => {
             setPersonsWithSort(newPersons)
             setNewName('')
             setNewNumber('')
+            showMessage(setSuccessMessage, `Changed number for ${returnedPerson.name}`, successState.msgTimeoutId)
           })
           .catch(error => {
-            alert(
-              `the person '${person.name}' was already deleted from server`
-            )
+            showMessage(setErrorMessage, `Information of ${person.name} has already been removed from server`, errorState.msgTimeoutId)
             setPersons(persons.filter(p => p.id !== person.id))
           })
     }
@@ -134,6 +146,7 @@ const App = () => {
         setPersonsWithSort(persons.concat(returnedPerson))
         setNewName('')
         setNewNumber('')
+        showMessage(setSuccessMessage, `Added ${returnedPerson.name}`, successState.msgTimeoutId)
       })
     }
   }
@@ -145,14 +158,29 @@ const App = () => {
       .deleteObj(id)
       .then(() => {
         setPersons(persons.filter(p => p.id !== id))
+        showMessage(setSuccessMessage, `Deleted ${person.name}`, successState.msgTimeoutId)
       })
       .catch(error => {
-        alert(
-          `the person '${person.name}' was already deleted from server`
-        )
+        showMessage(setErrorMessage, `Information of ${person.name} has already been removed from server`, errorState.msgTimeoutId)
         setPersons(persons.filter(p => p.id !== id))
       })
     }
+  }
+
+  const showMessage = (setState, message, timeoutId) => {
+    console.log(timeoutId)
+    clearTimeout(timeoutId)
+
+    const newTimeoutId = setTimeout(() => {
+      setState({ message:null, msgTimeoutId:null })
+    }, 5000)
+
+    setState(
+      { 
+        message:message, 
+        msgTimeoutId:newTimeoutId
+      }
+    )
   }
 
   const handleNameChange = (event) => {
@@ -177,6 +205,8 @@ const App = () => {
   return (
     <div>
       <h2>Phonebook</h2>
+      <Notification message={successState.message} classname={"success"} />
+      <Notification message={errorState.message} classname={"error"} />
       <Filter value={search} onChange={handleSearchChange}/>
       <h2>Add a new</h2>
       <form onSubmit={addPerson}>
