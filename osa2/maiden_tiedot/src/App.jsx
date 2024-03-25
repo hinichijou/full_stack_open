@@ -1,8 +1,14 @@
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import networkService from './services/network'
 
-const Header = ({ text }) => <h1>{text}</h1>
+const Header = ({ text, level }) => {
+  const Level = level
+  return (
+    <Level>{text}</Level>
+  )
+}
 const Text = ({ text }) => <div>{text}</div>
+const Image = ({ source, height = 200 }) => <img  src={source} height={height} />
 const ListItem = ({ item }) => <li>{item}</li>
 const ListNoBullets = ({ list }) => <ul style={{ listStyleType: "none" }}>{list}</ul>
 const ListWithBullets = ({ list }) => <ul >{list}</ul>
@@ -27,14 +33,43 @@ const CountryShort = ({ country, handleShow }) => {
   )
 }
 
-const CountryFull = ({ country }) => {
+const WeatherDataSection = ({ weather, capital }) => {
+  if(!weather)
+    return null
+
   return (
     <>
-      <Header text={country.name.common} />
+      <Header text={`Weather in ${capital}`} level={"h2"} />
+      <Text text={`Temperature: ${weather.main.temp.toFixed(1)} °C`} />
+      <Image source={networkService.getWeatherIconUrl(weather.weather[0].icon)} height = {100} />
+      <Text text={`Wind: ${weather.wind.speed.toFixed(1)} m/s`} />
+    </>
+  )
+}
+
+const CountryFull = ({ country }) => {
+  const [weather, setWeather] = useState(null)
+
+  useEffect(
+    () => {
+      console.log('fetching weather...')
+      networkService
+        .getWeatherForCity(country.capitalInfo.latlng[0], country.capitalInfo.latlng[1])
+        .then(weather => {
+          setWeather(weather)
+          console.log(weather)
+        })
+    },
+    []
+  )
+
+  return (
+    <>
+      <Header text={country.name.common} level={"h1"} />
       <Text text={`Capital: ${country.capital[0]}`} />
       <Text text={`Population: ${country.population}`} />
       <Text text={`Area: ${country.area}`} />
-      <Header text={"Languages"} />
+      <Header text={"Languages"} level={"h3"} />
       <ListWithBullets
         list={
           Object.entries(country.languages).map(([k,v]) =>
@@ -45,7 +80,8 @@ const CountryFull = ({ country }) => {
           )
         }
       />
-      <img  src={country.flags.svg} height={500} />
+      <Image  source={country.flags.svg}/>
+      <WeatherDataSection weather={weather} capital={country.capital[0]}/>
     </>
   )
 }
@@ -80,10 +116,10 @@ const App = () => {
 
   useEffect(() => {
     console.log('fetching countries...')
-    axios
-      .get(` https://studies.cs.helsinki.fi/restcountries/api/all`)
-      .then(response => {
-        setCountries(response.data)
+    networkService
+      .getAllCountries()
+      .then(countries => {
+        setCountries(countries)
       })
   }, [])
 
