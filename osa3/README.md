@@ -1,1 +1,1 @@
-osan 3 tehtävien vastaukset
+osan 3 tehtävien vastaukset löytyy repositoriosta https://github.com/hinichijou/full_stack_open_part_3.git
