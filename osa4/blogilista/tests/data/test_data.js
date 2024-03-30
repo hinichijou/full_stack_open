@@ -49,6 +49,25 @@ const blogs = [
   }
 ]
 
+//Should be always updated to match blogs data
+const favouriteBlogObj = {
+  _id: '5a422b3a1b54a676234d17f9',
+  title: 'Canonical string reduction',
+  author: 'Edsger W. Dijkstra',
+  url: 'http://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html',
+  likes: 12,
+  __v: 0
+}
+
+//Should be always updated to match blogs data
+const mostBlogsObj = { author: 'Robert C. Martin', blogs: 3 }
+
+//Should be always updated to match blogs data
+const mostLikesObj = { author: 'Edsger W. Dijkstra', likes: 17 }
+
 module.exports = {
-  blogs
+  blogs,
+  favouriteBlogObj,
+  mostBlogsObj,
+  mostLikesObj
 }
