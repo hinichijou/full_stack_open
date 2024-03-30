@@ -1,0 +1,46 @@
+### Should succeed
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "title": "Good blog",
+    "author": "blogger1",
+    "url": "thisisablogurl",
+    "likes": "0"
+}
+### Should fail, missing title
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "author": "blogger1",
+    "url": "thisisablogurl",
+    "likes": "0"
+}
+### Should fail, missing author
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "title": "Good blog",
+    "url": "thisisablogurl",
+    "likes": "0"
+}
+### Should fail, missing url
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "title": "Good blog",
+    "author": "blogger1",
+    "likes": "2"
+}
+### Should fail, missing likes
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "title": "Good blog",
+    "author": "blogger1",
+    "url": "thisisablogurl"
+}
