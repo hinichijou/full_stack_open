@@ -1,0 +1,4 @@
+### Should work as long as the id exists in database
+DELETE  http://localhost:3003/api/blogs/660800b761f2f27b49dd049a
+### Should still return 204 with a non existing id
+DELETE http://localhost:3003/api/blogs/1111a1aa1a111111111111a1

@@ -65,9 +65,48 @@ const mostBlogsObj = { author: 'Robert C. Martin', blogs: 3 }
 //Should be always updated to match blogs data
 const mostLikesObj = { author: 'Edsger W. Dijkstra', likes: 17 }
 
+//All of the below should be always updated to match blog schema + toJSON blog.js if there are changes
+const blogProperties = ['title', 'author', 'url', 'likes', 'id']
+
+const validBlogToAdd = {
+  title: 'A really cool blog',
+  author: 'Blogger McBlogman',
+  url: 'coolcoolblogsdotcom',
+  likes: 12458
+}
+
+const blogNoLikes = {
+  title: 'A really cool blog but no likes',
+  author: 'Nolikes Is Abummerman',
+  url: 'whynolikedotcom'
+}
+const blogNoTitle = {
+  author: 'Who Needsatitle',
+  url: 'saynototitlesdotcom',
+  likes: 5
+}
+
+const blogNoUrl = {
+  title: 'A really cool blog but no Internet',
+  author: 'Whatdoes Urlmean',
+  likes: 3
+}
+
+const blogNoAuthor = {
+  title: 'Adventures of a Mysterious Man',
+  url: 'anonymousdotcom',
+  likes: 6
+}
+
 module.exports = {
   blogs,
   favouriteBlogObj,
   mostBlogsObj,
-  mostLikesObj
+  mostLikesObj,
+  blogProperties,
+  validBlogToAdd,
+  blogNoLikes,
+  blogNoTitle,
+  blogNoUrl,
+  blogNoAuthor
 }

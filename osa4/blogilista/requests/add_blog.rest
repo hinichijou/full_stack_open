@@ -35,7 +35,7 @@ Content-Type: application/json
     "author": "blogger1",
     "likes": "2"
 }
-### Should fail, missing likes
+### Should succeed, likes not required
 POST http://localhost:3003/api/blogs
 Content-Type: application/json
 
