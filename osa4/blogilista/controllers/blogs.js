@@ -1,22 +1,62 @@
-const jwt = require('jsonwebtoken')
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const User = require('../models/user')
+const logger = require('../utils/logger')
+const { blogExtractor } = require('../utils/middleware')
 
-const getTokenFrom = request => {
-  const authorization = request.get('authorization')
-  if (authorization && authorization.startsWith('Bearer ')) {
-    return authorization.replace('Bearer ', '')
+blogsRouter.get('/', async (request, response) => {
+  response.json(
+    await Blog.find({})
+      .populate('user', { username: 1, name: 1, id: 1 })
+  )
+})
+
+blogsRouter.post('/', async (request, response) => {
+  if (!request.user)
+    return response.status(401).json({ error: request.userstatusmessage })
+
+  const body = request.body
+  const user = request.user
+
+  const blog = new Blog({
+    title: body.title,
+    author: body.author,
+    url: body.url,
+    likes: body.likes,
+    user: user._id
+  })
+
+  const savedBlog = await blog.save()
+  user.blogs = user.blogs.concat(savedBlog._id)
+  await user.save()
+
+  response.status(201).json(savedBlog)
+})
+
+//Middleware can also be registered for a single route or a path
+blogsRouter.delete('/:id', blogExtractor, async (request, response) => {
+  if (!request.user)
+    return response.status(request.userstatus).json({ error: request.userstatusmessage })
+
+  if (!request.blog)
+    return response.status(request.blogstatus).json({ error: request.blogstatusmessage })
+
+  const user = request.user
+  const blog = request.blog
+
+  if ( blog.user.toString() !== user._id.toString() ) {
+    return response.status(401).json({ error: 'user is not authorized to remove this blog' })
   }
-  return null
-}
 
-blogsRouter.get('/', async (request, response) => response.json(await Blog.find({})))
-
-blogsRouter.post('/', async (request, response) => response.status(201).json(await new Blog(request.body).save()))
-
-blogsRouter.delete('/:id', async (request, response) => {
   await Blog.findByIdAndDelete(request.params.id)
+  const index = user.blogs.indexOf(blog._id)
+  if (index > -1) {
+    user.blogs.splice(index, 1)
+    await user.save()
+  }
+  else {
+    logger.info('Couldn\'t find blog from user blogs, possible issue')
+  }
   response.status(204).end()
 })
 

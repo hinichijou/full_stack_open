@@ -29,7 +29,8 @@ app.use(express.json())
 morgan.token('body', function (req, res) { return JSON.stringify(req.body) })
 app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
-app.use(config.BLOGS_PATH, blogsRouter)
+//Middleware can also be registered for a single route or a path
+app.use(config.BLOGS_PATH, middleware.tokenExtractor, middleware.userExtractor, blogsRouter)
 app.use(config.USERS_PATH, usersRouter)
 app.use(config.LOGIN_PATH, loginRouter)
 
