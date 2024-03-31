@@ -1,3 +1,4 @@
+/////////////////////BLOGS//////////////////////
 const blogs = [
   {
     _id: '5a422a851b54a676234d17f7',
@@ -98,6 +99,42 @@ const blogNoAuthor = {
   likes: 6
 }
 
+/////////////////////USERS//////////////////////
+
+const users = [
+  {
+    _id: '5a422ba71b54a676234d17fb',
+    username: 'ReactPatterns',
+    name: 'Michael Chan',
+    passwordhash: '$3c$10$vWCymDPiUFocPEnKFSyBD.GrMZurMPpSJjvl6QPl9a.3UZiQK/BoW',
+    blogs: [],
+    __v: 0
+  },
+  {
+    _id: '5a422ba71b54a676234d17fc',
+    username: 'GoToStatementConsideredHarmful',
+    name: 'Edsger W. Dijkstra',
+    passwordhash: '$4d$10$vWCymDPiUFocPEnKFSyBD.GrMZurMPpSJjvl6QPl9a.3UZiQK/BoW',
+    blogs: [],
+    __v: 0
+  },
+  {
+    _id: '5a422ba71b54a676234d17fd',
+    username: 'FirstClassTests',
+    name: 'Robert C. Martin',
+    passwordhash: '$5e$10$vWCymDPiUFocPEnKFSyBD.GrMZurMPpSJjvl6QPl9a.3UZiQK/BoW',
+    blogs: [],
+    __v: 0
+  },
+]
+
+//All of the below should be always updated to match user schema + toJSON user.js if there are changes
+const userProperties = ['username', 'name', 'blogs', 'id']
+
+const baseUser = { username: 'root', name: 'groot', password: 'sekret' }
+
+const newUser = { username: 'nichijou', name: 'hinichijou', password: 'hinichijounichijou' }
+
 module.exports = {
   blogs,
   favouriteBlogObj,
@@ -108,5 +145,9 @@ module.exports = {
   blogNoLikes,
   blogNoTitle,
   blogNoUrl,
-  blogNoAuthor
+  blogNoAuthor,
+  users,
+  userProperties,
+  baseUser,
+  newUser
 }
