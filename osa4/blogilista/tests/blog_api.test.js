@@ -19,7 +19,7 @@ const getContent = async (path) => {
     .expect('Content-Type', /application\/json/)
 }
 
-const getUser = async (user) => {
+const getUserData = async (user) => {
   const userResponse = await api
     .post('/api/users')
     .send(user)
@@ -42,16 +42,19 @@ describe('All', () => {
 
     before(async () => {
       await User.deleteMany({})
-      const { token, id } = await getUser(test_data.baseUser)
+      const { token, id } = await getUserData(test_data.baseUser)
       testUserToken = token
       testUserId = id
     })
     beforeEach(async () => {
       await Blog.deleteMany({})
+      const userBlogs = []
       for (const blog of test_data.blogs) {
         blog.user = testUserId
+        userBlogs.push(blog._id)
       }
       await Blog.insertMany(test_data.blogs)
+      await User.findOneAndUpdate({ _id: testUserId }, { blogs: userBlogs })
     })
 
     const getBlogs = async () => {
