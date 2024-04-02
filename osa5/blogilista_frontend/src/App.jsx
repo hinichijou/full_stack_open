@@ -1,56 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, createContext } from 'react'
+const MessageContext = createContext(null);
 import config from '../utils/config'
-import Blog from './components/Blog'
 import loginService from './services/login'
 import blogService from './services/blogs'
-
-const Header = ({ text, level }) => {
-  const Level = level
-  return (
-    <Level>{text}</Level>
-  )
-}
-
-const Span = ({text, minWidth}) => <span style={{display:"inline-block", minWidth: minWidth}}>{text}</span>
-
-const Button = ({ type, text }) => (
-  <button type={type}>
-    {text}
-  </button>
-)
-
-const TextWithButton = ({ tag, text, buttonType, buttonText, handleClick }) => {
-  const Tag = tag
-  return <>
-    <Tag style={{ display: "inline-block", minWidth: 200 }}>{text}</Tag>
-    <button type={buttonType} onClick={handleClick} >
-      {buttonText}
-    </button>
-  </>
-  }
-
-const Input = ({ header, type, value, name, handleChange }) =>
-  <div>
-    <Span text={header} minWidth={50} />
-    <input
-      type={type}
-      value={value}
-      name={name}
-      onChange={handleChange}
-    />
-  </div>
-
-const Notification = ({ message, classname }) => {
-  if (message === null) {
-    return null
-  }
-
-  return (
-    <div className={classname}>
-      {message}
-    </div>
-  )
-}
+import Input from './components/Input'
+import Header from './components/Header'
+import Notification from './components/Notification'
+import BlogSection from './components/BlogSection'
+import Togglable from './components/Togglable'
 
 const LoginSection = ({ handleLogin, username, handleNameChange, password, handlePasswordChange }) => {
   return <div>
@@ -62,51 +19,6 @@ const LoginSection = ({ handleLogin, username, handleNameChange, password, handl
   </div>
 }
 
-const BlogSection = (props) => {
-  return <>
-    <LoggedinSection {...props.loggedInSectionProps} />
-    <BlogForm {...props.blogFormSectionProps}/>
-    <BlogsSection {...props.blogsSectionProps} />
-  </>
-}
-
-const LoggedinSection = ({name, handleLogout}) => {
-  return <>
-    <TextWithButton tag={"p"} text={`${name} logged in`} buttonType={"button"} buttonText={"logout"} handleClick={handleLogout} />
-  </>
-}
-
-const BlogForm = (props) => {
-  const titleText = 'Title:'
-  const authorText = 'Author:'
-  const urlText = 'url:'
-  const submitButtonText = 'create'
-
-  return (
-    <>
-      <Header text={"Create new"} level={"h2"} />
-      <form onSubmit={props.onSubmit}>
-        <Input header={titleText} type={"text"} value={props.title} name={"Title"} handleChange={props.handleTitleChange} />
-        <Input header={authorText} type={"text"} value={props.author} name={"Username"} handleChange={props.handleAuthorChange} />
-        <Input header={urlText} type={"text"} value={props.url} name={"Username"} handleChange={props.handleUrlChange} />
-        <p> </p>
-        <Button type="submit" text={submitButtonText} />
-      </form>
-    </>
-  )
-}
-
-const BlogsSection = ({blogs}) => {
-  return <>
-    <Header text={"List of blogs"} level={"h2"} />
-    {
-      blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
-      )
-    }
-  </>
-}
-
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [errorState, setErrorMessage] = useState({ message:null, msgTimeoutId:null})
@@ -114,10 +26,9 @@ const App = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [newAuthor, setNewAuthor] = useState('')
-  const [newTitle, setNewTitle] = useState('')
-  const [newUrl, setNewUrl] = useState('')
-  const [addBlogInProgress, setAddBlogInProgress] = useState(false)
+
+  const blogFormRef = useRef()
+  const blogFormToggleRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -150,10 +61,18 @@ const App = () => {
       setUser(user)
       setUsername('')
       setPassword('')
-      showMessage(setSuccessMessage, `Login successful. Welcome ${user.name}`, successState.msgTimeoutId)
+      showSuccessMessage(`Login successful. Welcome ${user.name}`)
     } catch (exception) {
-      showMessage(setErrorMessage, 'wrong username or password', errorState.msgTimeoutId)
+      showErrorMessage('wrong username or password')
     }
+  }
+
+  const showSuccessMessage = (message) => {
+    showMessage(setSuccessMessage, message, successState.msgTimeoutId)
+  }
+
+  const showErrorMessage = (message) => {
+    showMessage(setErrorMessage, message, errorState.msgTimeoutId)
   }
 
   const showMessage = (setState, message, timeoutId) => {
@@ -182,43 +101,17 @@ const App = () => {
   const logout = () => {
     window.localStorage.removeItem(config.local_userdata_key)
     setUser(null)
-    emptyBlogFields()
+    blogFormRef.current.emptyBlogFields()
 
     showMessage(setSuccessMessage, `logout successful`, successState.msgTimeoutId)
   }
   
-  const addBlog = async (event) => {
-    event.preventDefault()
-
-    if(addBlogInProgress)
-      return
-
-    //Seems useless to send to backend if we know required data is missing
-    if (!newTitle || !newAuthor || !newUrl) {
-      showMessage(setErrorMessage, 'Please set a title, author and an url for the blog', errorState.msgTimeoutId)
-      return
-    }
-
-    const blogObject = {
-      title: newTitle,
-      author: newAuthor,
-      url: newUrl
-    }
-
-    setAddBlogInProgress(true)
+  const addBlog = async (blogObject) => {
+    blogFormToggleRef.current.toggleVisibility()
     const returnedBlog = await blogService.create(blogObject)
-    setAddBlogInProgress(false)
-
     setBlogs(blogs.concat(returnedBlog))
-    emptyBlogFields()
 
-    showMessage(setSuccessMessage, `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`, successState.msgTimeoutId)
-  }
-
-  const emptyBlogFields = () => {
-    setNewTitle('')
-    setNewAuthor('')
-    setNewUrl('')
+    return returnedBlog
   }
 
   const renderMainHeader = () => {
@@ -229,30 +122,23 @@ const App = () => {
   }
 
   const renderContent = () => {
-    if (user){
-      const loggedInSectionProps = { name:user.name, handleLogout:logout }
-      const blogFormSectionProps = { 
-        onSubmit: addBlog,
-        title: newTitle, 
-        handleTitleChange: getHandleMethod(setNewTitle), 
-        author: newAuthor, 
-        handleAuthorChange: getHandleMethod(setNewAuthor), 
-        url: newUrl, 
-        handleUrlChange: getHandleMethod(setNewUrl)
-      }
-      const blogsSectionProps = { blogs:blogs }
-      return <BlogSection loggedInSectionProps={loggedInSectionProps} blogFormSectionProps={blogFormSectionProps} blogsSectionProps={blogsSectionProps} />
-    }
-    
+    // if (user) {
+    //   return <Togglable buttonLabel='create new blog' ref={blogFormToggleRef}>
+    //     <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} blogs={blogs} />
+    //   </Togglable>
+    // }
+
     return <LoginSection handleLogin={handleLogin} username={username} handleNameChange={getHandleMethod(setUsername)} password={password} handlePasswordChange={getHandleMethod(setPassword)} />
   }
 
   return (
     <div>
       {renderMainHeader()}
-      <Notification message={successState.message} classname={"success"} />
-      <Notification message={errorState.message} classname={"error"} />
-      {renderContent()}
+      <MessageContext.Provider value={{ showSuccessMessage: showSuccessMessage, showErrorMessage: showErrorMessage }}>
+        <Notification message={successState.message} classname={"success"} />
+        <Notification message={errorState.message} classname={"error"} />
+        {renderContent()}
+      </MessageContext.Provider>
     </div>
   )
 }
