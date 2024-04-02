@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, createContext } from 'react'
-const MessageContext = createContext(null);
+export const MessageContext = createContext(null);
 import config from '../utils/config'
 import loginService from './services/login'
 import blogService from './services/blogs'
@@ -7,7 +7,6 @@ import Input from './components/Input'
 import Header from './components/Header'
 import Notification from './components/Notification'
 import BlogSection from './components/BlogSection'
-import Togglable from './components/Togglable'
 
 const LoginSection = ({ handleLogin, username, handleNameChange, password, handlePasswordChange }) => {
   return <div>
@@ -27,8 +26,7 @@ const App = () => {
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
 
-  const blogFormRef = useRef()
-  const blogFormToggleRef = useRef()
+  const blogSectionRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -101,13 +99,13 @@ const App = () => {
   const logout = () => {
     window.localStorage.removeItem(config.local_userdata_key)
     setUser(null)
-    blogFormRef.current.emptyBlogFields()
+    blogSectionRef.current.emptyBlogFields()
 
     showMessage(setSuccessMessage, `logout successful`, successState.msgTimeoutId)
   }
   
   const addBlog = async (blogObject) => {
-    blogFormToggleRef.current.toggleVisibility()
+    blogSectionRef.current.toggleVisibility()
     const returnedBlog = await blogService.create(blogObject)
     setBlogs(blogs.concat(returnedBlog))
 
@@ -122,11 +120,8 @@ const App = () => {
   }
 
   const renderContent = () => {
-    // if (user) {
-    //   return <Togglable buttonLabel='create new blog' ref={blogFormToggleRef}>
-    //     <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} blogs={blogs} />
-    //   </Togglable>
-    // }
+    if (user)
+      return <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} blogs={blogs} ref={blogSectionRef} />
 
     return <LoginSection handleLogin={handleLogin} username={username} handleNameChange={getHandleMethod(setUsername)} password={password} handlePasswordChange={getHandleMethod(setPassword)} />
   }

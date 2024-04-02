@@ -1,7 +1,9 @@
+import { useRef, useImperativeHandle, forwardRef } from 'react'
 import TextWithButton from './TextWithButton'
 import Header from './Header'
-import BlogForm from './BlogSection'
+import BlogForm from './BlogForm'
 import Blog from './Blog'
+import Togglable from './Togglable'
 
 const LoggedinSection = ({name, handleLogout}) => {
   return <>
@@ -20,12 +22,32 @@ const BlogsSection = ({blogs}) => {
   </>
 }
 
-const BlogSection = ({name, handleLogout, createBlog, blogs}) => {
+const BlogSection = forwardRef(({name, handleLogout, createBlog, blogs}, ref) => {
+  const blogFormRef = useRef()
+  const blogFormToggleRef = useRef()
+
+  useImperativeHandle(ref, () => {
+    return {
+      emptyBlogFields,
+      toggleVisibility
+    }
+  })
+
+  const emptyBlogFields = () => {
+    blogFormRef.current.emptyBlogFields()
+  }
+
+  const toggleVisibility = () => {
+    blogFormToggleRef.current.toggleVisibility()
+  }
+
   return <>
-    <LoggedinSection blogs={blogs} />
-    <BlogForm createBlog={createBlog}/>
-    <BlogsSection name={name} handleLogout={handleLogout} />
+    <LoggedinSection name={name} handleLogout={handleLogout} />
+    <Togglable buttonLabel='create new blog' ref={blogFormToggleRef}>
+      <BlogForm createBlog={createBlog} ref={blogFormRef} />
+    </Togglable>
+    <BlogsSection blogs={blogs} />
   </>
-}
+})
 
 export default BlogSection

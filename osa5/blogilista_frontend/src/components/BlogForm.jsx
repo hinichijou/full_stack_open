@@ -4,7 +4,7 @@ import Header from './Header'
 import Input from './Input'
 import Button from './Button'
 
-const BlogForm = forwardRef((createBlog, ref) => {
+const BlogForm = forwardRef(({createBlog}, ref) => {
   const [newAuthor, setNewAuthor] = useState('')
   const [newTitle, setNewTitle] = useState('')
   const [newUrl, setNewUrl] = useState('')
