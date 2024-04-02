@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, createContext } from 'react'
 export const MessageContext = createContext(null);
-import config from '../utils/config'
+import config from './utils/config'
+import getHandleMethod from './utils/functions'
 import loginService from './services/login'
 import blogService from './services/blogs'
 import Input from './components/Input'
@@ -87,13 +88,6 @@ const App = () => {
         msgTimeoutId:newTimeoutId
       }
     )
-  }
-
-  const getHandleMethod = (setState) => {
-    return (event) => {
-      //console.log(event.target.value)
-      setState(event.target.value)
-    }
   }
 
   const logout = () => {

@@ -29,7 +29,8 @@ blogsRouter.post('/', async (request, response) => {
   const savedBlog = await blog.save()
   user.blogs = user.blogs.concat(savedBlog._id)
   await user.save()
-
+  //We know that the user is the poster for this blog so no need to populate with mongoose and requery
+  savedBlog._doc.user = { username: user.username, name: user.name, id: user.id }
   response.status(201).json(savedBlog)
 })
 
