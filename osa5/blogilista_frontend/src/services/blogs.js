@@ -20,4 +20,14 @@ const create = async newObject => {
   return response.data
 }
 
-export default { getAll, setToken, create }
+//5.8: Currently only used for like but the backend functionality makes it possible to modify the blog data
+const modify = async modify => {
+  //Will probably be required if the modification function is implemented in frontend
+  // const config = {
+  //   headers: { Authorization: token },
+  // }
+  const response = await axios.put(`${baseUrl}/${modify.id}`, modify)
+  return response.data
+}
+
+export default { getAll, setToken, create, modify }

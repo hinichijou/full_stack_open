@@ -5,4 +5,17 @@ const getHandleMethod = (setState) => {
   }
 }
 
-export default getHandleMethod;
+const setNetworkRequestWaitStateTrue = (setState, timeout) => {
+  setState(true)
+
+  return setTimeout(() => {
+    setState(false)
+  }, timeout)
+}
+
+const setNetworkRequestWaitStateFalse = (setState, timeoutId) => {
+  setState(false)
+  clearTimeout(timeoutId)
+}
+
+export default { getHandleMethod, setNetworkRequestWaitStateTrue, setNetworkRequestWaitStateFalse }

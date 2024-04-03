@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, createContext } from 'react'
 export const MessageContext = createContext(null);
+export const BlogContext = createContext(null);
 import config from './utils/config'
-import getHandleMethod from './utils/functions'
+import functions from './utils/functions'
 import loginService from './services/login'
 import blogService from './services/blogs'
 import Input from './components/Input'
@@ -29,9 +30,18 @@ const App = () => {
 
   const blogSectionRef = useRef()
 
+  const setBlogsWithSort = (blogs) => 
+  {
+    //Sort mutatoiva, tässä tapauksessa ok. Kopioiva versio -> toSorted
+    blogs.sort((a, b) => a.likes - b.likes).reverse()
+    console.log(blogs)
+
+    setBlogs(blogs)
+  }
+
   useEffect(() => {
     blogService.getAll().then(blogs =>
-      setBlogs(blogs)
+      setBlogsWithSort(blogs)
     )
   }, [])
 
@@ -101,7 +111,14 @@ const App = () => {
   const addBlog = async (blogObject) => {
     blogSectionRef.current.toggleVisibility()
     const returnedBlog = await blogService.create(blogObject)
-    setBlogs(blogs.concat(returnedBlog))
+    setBlogsWithSort(blogs.concat(returnedBlog))
+
+    return returnedBlog
+  }
+
+  const modifyBlog = async (blogObject) => {
+    const returnedBlog = await blogService.modify(blogObject)
+    setBlogsWithSort(blogs.map(blog => blog.id !== returnedBlog.id ? blog : returnedBlog ))
 
     return returnedBlog
   }
@@ -115,9 +132,14 @@ const App = () => {
 
   const renderContent = () => {
     if (user)
-      return <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} blogs={blogs} ref={blogSectionRef} />
+    {
+      //This could be used to pass various other parameters, but for example the addBlog is currently passed as task 5.6 required 
+      return <BlogContext.Provider value={{ modifyBlog: modifyBlog, blogs: blogs }}>
+        <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} ref={blogSectionRef} />
+      </BlogContext.Provider>
+    }
 
-    return <LoginSection handleLogin={handleLogin} username={username} handleNameChange={getHandleMethod(setUsername)} password={password} handlePasswordChange={getHandleMethod(setPassword)} />
+    return <LoginSection handleLogin={handleLogin} username={username} handleNameChange={functions.getHandleMethod(setUsername)} password={password} handlePasswordChange={functions.getHandleMethod(setPassword)} />
   }
 
   return (

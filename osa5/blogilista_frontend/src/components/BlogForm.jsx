@@ -1,6 +1,6 @@
 import { useState, useImperativeHandle, forwardRef, useContext } from 'react'
 import { MessageContext } from '../App';
-import getHandleMethod from '../utils/functions'
+import functions from '../utils/functions'
 import Header from './Header'
 import Input from './Input'
 import Button from './Button'
@@ -35,21 +35,19 @@ const BlogForm = forwardRef(({createBlog}, ref) => {
       url: newUrl
     }
 
-    setAddBlogInProgress(true)
+    const timeoutId = functions.setNetworkRequestWaitStateTrue(setAddBlogInProgress, 5000)
 
-    const timeoutId = setTimeout(() => {
-      setAddBlogInProgress(false)
-    }, 5000)
-
-    const returnedBlog = await createBlog(blogObject)
-
-    if (returnedBlog) {
-      setAddBlogInProgress(false)
-      clearTimeout(timeoutId)
+    try {
+      const returnedBlog = await createBlog(blogObject)
+      //console.log(returnedBlog)
+      emptyBlogFields()
+      showSuccessMessage(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
+    } catch (error) {
+      console.log(error)
+      showErrorMessage(`New blog creation unsuccessful. Please try again later.`)
     }
-
-    emptyBlogFields()
-    showSuccessMessage(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
+    
+    functions.setNetworkRequestWaitStateFalse(setAddBlogInProgress, timeoutId)
   }
 
   const emptyBlogFields = () => {
@@ -68,9 +66,9 @@ const BlogForm = forwardRef(({createBlog}, ref) => {
     <>
       <Header text={"Create new"} level={"h2"} />
       <form onSubmit={addBlog}>
-        <Input header={titleText} type={"text"} value={newTitle} name={"Title"} handleChange={getHandleMethod(setNewTitle)} />
-        <Input header={authorText} type={"text"} value={newAuthor} name={"Username"} handleChange={getHandleMethod(setNewAuthor)} />
-        <Input header={urlText} type={"text"} value={newUrl} name={"url"} handleChange={getHandleMethod(setNewUrl)} />
+        <Input header={titleText} type={"text"} value={newTitle} name={"Title"} handleChange={functions.getHandleMethod(setNewTitle)} />
+        <Input header={authorText} type={"text"} value={newAuthor} name={"Username"} handleChange={functions.getHandleMethod(setNewAuthor)} />
+        <Input header={urlText} type={"text"} value={newUrl} name={"url"} handleChange={functions.getHandleMethod(setNewUrl)} />
         <p> </p>
         <Button type="submit" text={submitButtonText} />
       </form>
