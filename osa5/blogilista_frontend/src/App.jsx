@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, createContext } from 'react'
 export const MessageContext = createContext(null);
 export const BlogContext = createContext(null);
+export const UserContext = createContext(null);
 import config from './utils/config'
 import functions from './utils/functions'
 import loginService from './services/login'
@@ -34,7 +35,7 @@ const App = () => {
   {
     //Sort mutatoiva, tässä tapauksessa ok. Kopioiva versio -> toSorted
     blogs.sort((a, b) => a.likes - b.likes).reverse()
-    console.log(blogs)
+    //console.log(blogs)
 
     setBlogs(blogs)
   }
@@ -123,6 +124,14 @@ const App = () => {
     return returnedBlog
   }
 
+  const deleteBlog = async (blogObject) => {
+    const status = await blogService.deleteBlog(blogObject)
+    if (status === 204)
+      setBlogsWithSort(blogs.filter(b => b.id !== blogObject.id))
+
+    return status
+  }
+
   const renderMainHeader = () => {
     if (user)
       return <Header text={"Blogs"} level={"h1"} />
@@ -134,9 +143,11 @@ const App = () => {
     if (user)
     {
       //This could be used to pass various other parameters, but for example the addBlog is currently passed as task 5.6 required 
-      return <BlogContext.Provider value={{ modifyBlog: modifyBlog, blogs: blogs }}>
-        <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} ref={blogSectionRef} />
-      </BlogContext.Provider>
+      return <UserContext.Provider value={{ user: user }}>
+        <BlogContext.Provider value={{ modifyBlog: modifyBlog, deleteBlog: deleteBlog, blogs: blogs }}>
+          <BlogSection name={user.name} handleLogout={logout} createBlog={addBlog} ref={blogSectionRef} />
+        </BlogContext.Provider>
+      </UserContext.Provider>
     }
 
     return <LoginSection handleLogin={handleLogin} username={username} handleNameChange={functions.getHandleMethod(setUsername)} password={password} handlePasswordChange={functions.getHandleMethod(setPassword)} />

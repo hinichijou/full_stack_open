@@ -21,13 +21,20 @@ const create = async newObject => {
 }
 
 //5.8: Currently only used for like but the backend functionality makes it possible to modify the blog data
-const modify = async modify => {
-  //Will probably be required if the modification function is implemented in frontend
-  // const config = {
-  //   headers: { Authorization: token },
-  // }
-  const response = await axios.put(`${baseUrl}/${modify.id}`, modify)
+const modify = async blogToModify => {
+  const config = {
+    headers: { Authorization: token },
+  }
+  const response = await axios.put(`${baseUrl}/${blogToModify.id}`, blogToModify, config)
   return response.data
 }
 
-export default { getAll, setToken, create, modify }
+const deleteBlog = async blogToDelete => {
+  const config = {
+    headers: { Authorization: token },
+  }
+  const response = await axios.delete(`${baseUrl}/${blogToDelete.id}`, config)
+  return response.status
+}
+
+export default { getAll, setToken, create, modify, deleteBlog }

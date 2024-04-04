@@ -1,5 +1,5 @@
-const Button = ({ type, text }) => (
-  <button type={type}>
+const Button = ({ type, text, onClick }) => (
+  <button type={type} onClick={onClick}>
     {text}
   </button>
 )

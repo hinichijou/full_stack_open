@@ -62,14 +62,20 @@ blogsRouter.delete('/:id', blogExtractor, async (request, response) => {
 })
 
 blogsRouter.put('/:id', async (request, response) => {
+  if (!request.user)
+    return response.status(request.userstatus).json({ error: request.userstatusmessage })
+
+  const body = request.body
   const blog = {
-    title: request.body.title,
-    author: request.body.author,
-    url: request.body.url,
-    likes: request.body.likes
+    title: body.title,
+    author: body.author,
+    url: body.url,
+    likes: body.likes,
   }
+
   //console.log(blog)
   const updatedblog = await Blog.findByIdAndUpdate(request.params.id, blog, { new: true, runValidators: true })
+    .populate('user', { username: 1, name: 1, id: 1 })
   response.json(updatedblog)
 })
 

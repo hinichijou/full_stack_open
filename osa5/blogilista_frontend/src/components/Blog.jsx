@@ -1,14 +1,16 @@
 import { useState, useContext } from 'react'
-import { MessageContext } from '../App';
-import { BlogContext } from '../App';
+import { MessageContext, BlogContext, UserContext } from '../App';
 import TextWithButton from './TextWithButton'
+import Button from './Button'
 import functions from '../utils/functions'
 
 const Blog = ({ blog }) => {
   const [fullInfoState, setBlogState] = useState(false)
   const [likeInProgress, setLikeInProgress] = useState(false)
+  const [removeInProgress, setRemoveInProgress] = useState(false)
   const { showSuccessMessage, showErrorMessage } = useContext(MessageContext)
-  const { modifyBlog } = useContext(BlogContext)
+  const { modifyBlog, deleteBlog } = useContext(BlogContext)
+  const { user } = useContext(UserContext)
 
   const blogStyle = {
     paddingTop: 10,
@@ -38,6 +40,27 @@ const Blog = ({ blog }) => {
     functions.setNetworkRequestWaitStateFalse(setLikeInProgress, timeoutId)
   }
 
+  const removeBlog = async (blog) => {
+    if (removeInProgress || !window.confirm(`Remove blog ${blog.title} by ${blog.author}?`))
+      return
+
+    const timeoutId = functions.setNetworkRequestWaitStateTrue(setRemoveInProgress, 5000)
+
+    try {
+      const status = await deleteBlog(blog)
+      //console.log(blog)
+      if (status === 204)
+        showSuccessMessage(`Successfully removed the blog: ${blog.title} by ${blog.author}`)
+      else
+        showErrorMessage(`Couldn't remove blog. Please try again later.`)
+    } catch (error) {
+      console.log(error)
+      showErrorMessage(`Couldn't remove blog. Please try again later.`)
+    }
+
+    functions.setNetworkRequestWaitStateFalse(setRemoveInProgress, timeoutId)
+  }
+
   const renderBlog = () => {
     if (fullInfoState) {
       return <> 
@@ -45,6 +68,7 @@ const Blog = ({ blog }) => {
         <div>{blog.url}</div>
         <TextWithButton tag={"div"} text={`likes ${blog.likes}`} buttonType={"button"} buttonText={"like"} handleClick={() => likeBlog(blog)} />
         <div>{blog.user.name}</div>
+        { user.username === blog.user.username && <Button type="button" onClick={() => removeBlog(blog)} text="remove" /> }
       </>
     }
 
