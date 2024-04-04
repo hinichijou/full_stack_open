@@ -1,5 +1,5 @@
 import { useState, useContext } from 'react'
-import { MessageContext, BlogContext, UserContext } from '../App';
+import { MessageContext, BlogContext, UserContext } from '../App'
 import TextWithButton from './TextWithButton'
 import Button from './Button'
 import functions from '../utils/functions'
@@ -21,7 +21,7 @@ const Blog = ({ blog }) => {
   }
 
   const likeBlog = async (blog) => {
-    if(likeInProgress)
+    if (likeInProgress)
       return
 
     const timeoutId = functions.setNetworkRequestWaitStateTrue(setLikeInProgress, 5000)
@@ -34,7 +34,7 @@ const Blog = ({ blog }) => {
       showSuccessMessage(`Successfully liked the blog: ${returnedBlog.title} by ${returnedBlog.author}`)
     } catch (error) {
       console.log(error)
-      showErrorMessage(`Like unsuccessful. Please try again later.`)
+      showErrorMessage('Like unsuccessful. Please try again later.')
     }
 
     functions.setNetworkRequestWaitStateFalse(setLikeInProgress, timeoutId)
@@ -52,10 +52,10 @@ const Blog = ({ blog }) => {
       if (status === 204)
         showSuccessMessage(`Successfully removed the blog: ${blog.title} by ${blog.author}`)
       else
-        showErrorMessage(`Couldn't remove blog. Please try again later.`)
+        showErrorMessage('Couldn\'t remove blog. Please try again later.')
     } catch (error) {
       console.log(error)
-      showErrorMessage(`Couldn't remove blog. Please try again later.`)
+      showErrorMessage('Couldn\'t remove blog. Please try again later.')
     }
 
     functions.setNetworkRequestWaitStateFalse(setRemoveInProgress, timeoutId)
@@ -63,16 +63,16 @@ const Blog = ({ blog }) => {
 
   const renderBlog = () => {
     if (fullInfoState) {
-      return <> 
-        <TextWithButton tag={"div"} text={`${blog.title} ${blog.author}`} buttonType={"button"} buttonText={"hide"} handleClick={() => setBlogState(false)} />
+      return <>
+        <TextWithButton tag={'div'} text={`${blog.title} ${blog.author}`} buttonType={'button'} buttonText={'hide'} handleClick={() => setBlogState(false)} />
         <div>{blog.url}</div>
-        <TextWithButton tag={"div"} text={`likes ${blog.likes}`} buttonType={"button"} buttonText={"like"} handleClick={() => likeBlog(blog)} />
+        <TextWithButton tag={'div'} text={`likes ${blog.likes}`} buttonType={'button'} buttonText={'like'} handleClick={() => likeBlog(blog)} />
         <div>{blog.user.name}</div>
-        { user.username === blog.user.username && <Button type="button" onClick={() => removeBlog(blog)} text="remove" /> }
+        {user.username === blog.user.username && <Button type='button' onClick={() => removeBlog(blog)} text='remove' />}
       </>
     }
 
-    return <TextWithButton tag={"span"} text={`${blog.title} ${blog.author}`} buttonType={"button"} buttonText={"view"} handleClick={() => setBlogState(true)} />
+    return <TextWithButton tag={'span'} text={`${blog.title} ${blog.author}`} buttonType={'button'} buttonText={'view'} handleClick={() => setBlogState(true)} />
   }
 
   return (

@@ -1,11 +1,11 @@
 import { useState, useImperativeHandle, forwardRef, useContext } from 'react'
-import { MessageContext } from '../App';
+import { MessageContext } from '../App'
 import functions from '../utils/functions'
 import Header from './Header'
 import Input from './Input'
 import Button from './Button'
 
-const BlogForm = forwardRef(({createBlog}, ref) => {
+const BlogForm = forwardRef(({ createBlog }, ref) => {
   const [newAuthor, setNewAuthor] = useState('')
   const [newTitle, setNewTitle] = useState('')
   const [newUrl, setNewUrl] = useState('')
@@ -20,7 +20,7 @@ const BlogForm = forwardRef(({createBlog}, ref) => {
   const addBlog = async (event) => {
     event.preventDefault()
 
-    if(addBlogInProgress)
+    if (addBlogInProgress)
       return
 
     //Seems useless to send to backend if we know required data is missing
@@ -44,9 +44,9 @@ const BlogForm = forwardRef(({createBlog}, ref) => {
       showSuccessMessage(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
     } catch (error) {
       console.log(error)
-      showErrorMessage(`New blog creation unsuccessful. Please try again later.`)
+      showErrorMessage('New blog creation unsuccessful. Please try again later.')
     }
-    
+
     functions.setNetworkRequestWaitStateFalse(setAddBlogInProgress, timeoutId)
   }
 
@@ -64,16 +64,18 @@ const BlogForm = forwardRef(({createBlog}, ref) => {
 
   return (
     <>
-      <Header text={"Create new"} level={"h2"} />
+      <Header text={'Create new'} level={'h2'} />
       <form onSubmit={addBlog}>
-        <Input header={titleText} type={"text"} value={newTitle} name={"Title"} handleChange={functions.getHandleMethod(setNewTitle)} />
-        <Input header={authorText} type={"text"} value={newAuthor} name={"Username"} handleChange={functions.getHandleMethod(setNewAuthor)} />
-        <Input header={urlText} type={"text"} value={newUrl} name={"url"} handleChange={functions.getHandleMethod(setNewUrl)} />
+        <Input header={titleText} type={'text'} value={newTitle} name={'Title'} handleChange={functions.getHandleMethod(setNewTitle)} />
+        <Input header={authorText} type={'text'} value={newAuthor} name={'Username'} handleChange={functions.getHandleMethod(setNewAuthor)} />
+        <Input header={urlText} type={'text'} value={newUrl} name={'url'} handleChange={functions.getHandleMethod(setNewUrl)} />
         <p> </p>
-        <Button type="submit" text={submitButtonText} />
+        <Button type='submit' text={submitButtonText} />
       </form>
     </>
   )
 })
+
+BlogForm.displayName = 'BlogForm'
 
 export default BlogForm

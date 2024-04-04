@@ -1,14 +1,14 @@
 import { useRef, useImperativeHandle, forwardRef, useContext } from 'react'
-import { BlogContext } from '../App';
+import { BlogContext } from '../App'
 import TextWithButton from './TextWithButton'
 import Header from './Header'
 import BlogForm from './BlogForm'
 import Blog from './Blog'
 import Togglable from './Togglable'
 
-const LoggedinSection = ({name, handleLogout}) => {
+const LoggedinSection = ({ name, handleLogout }) => {
   return <>
-    <TextWithButton tag={"p"} text={`${name} logged in`} buttonType={"button"} buttonText={"logout"} handleClick={handleLogout} />
+    <TextWithButton tag={'p'} text={`${name} logged in`} buttonType={'button'} buttonText={'logout'} handleClick={handleLogout} />
   </>
 }
 
@@ -19,12 +19,12 @@ const BlogsSection = () => {
     blogElements.push(<Blog key={blog.id} blog={blog} />)
   }
   return <>
-    <Header text={"List of blogs"} level={"h2"} />
+    <Header text={'List of blogs'} level={'h2'} />
     {blogElements}
   </>
 }
 
-const BlogSection = forwardRef(({name, handleLogout, createBlog}, ref) => {
+const BlogSection = forwardRef(({ name, handleLogout, createBlog }, ref) => {
   const blogFormRef = useRef()
   const blogFormToggleRef = useRef()
 
@@ -51,5 +51,7 @@ const BlogSection = forwardRef(({name, handleLogout, createBlog}, ref) => {
     <BlogsSection />
   </>
 })
+
+BlogSection.displayName = 'BlogSection'
 
 export default BlogSection
