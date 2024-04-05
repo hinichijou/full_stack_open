@@ -67,7 +67,7 @@ const BlogForm = forwardRef(({ createBlog }, ref) => {
       <Header text={'Create new'} level={'h2'} />
       <form onSubmit={addBlog}>
         <Input header={titleText} type={'text'} value={newTitle} name={'Title'} handleChange={functions.getHandleMethod(setNewTitle)} />
-        <Input header={authorText} type={'text'} value={newAuthor} name={'Username'} handleChange={functions.getHandleMethod(setNewAuthor)} />
+        <Input header={authorText} type={'text'} value={newAuthor} name={'Author'} handleChange={functions.getHandleMethod(setNewAuthor)} />
         <Input header={urlText} type={'text'} value={newUrl} name={'url'} handleChange={functions.getHandleMethod(setNewUrl)} />
         <p> </p>
         <Button type='submit' text={submitButtonText} />
