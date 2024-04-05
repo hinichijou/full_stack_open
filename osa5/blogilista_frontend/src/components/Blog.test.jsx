@@ -99,11 +99,11 @@ const blog = {
   }
 }
 
-const renderWithProviders = (
-  messageContext = { showSuccessMessage: () => { }, showErrorMessage: () => { } },
-  userContext = { user: testUser },
-  blogContext = { modifyBlog: () => { }, deleteBlog: () => { }, blogs: blogs }
-) => {
+const testMessageContext = { showSuccessMessage: (message) => { }, showErrorMessage: (message) => { } }
+const testUserContext = { user: testUser }
+const testBlogContext = { modifyBlog: () => { return blog }, deleteBlog: () => { }, blogs: blogs }
+
+const renderWithProviders = (messageContext = testMessageContext, userContext = testUserContext, blogContext = testBlogContext) => {
   render(
     <MessageContext.Provider value={messageContext}>
       <UserContext.Provider value={userContext}>
@@ -132,8 +132,6 @@ test('renders content', () => {
 
 test('clicking the view button shows also url, likes and user', async () => {
 
-  const mockHandler = vi.fn()
-
   renderWithProviders()
 
   const user = userEvent.setup()
@@ -151,4 +149,29 @@ test('clicking the view button shows also url, likes and user', async () => {
   expect(elementUrl).toBeDefined()
   expect(elementLikes).toBeDefined()
   expect(elementUser).toBeDefined()
+})
+
+test('clicking like button twice registers two callbacks', async () => {
+
+  const mockHandler = vi.fn()
+
+  const blogContext = {
+    ...testBlogContext,
+    modifyBlog: () => {
+      mockHandler()
+      return blog
+    }
+  }
+
+  renderWithProviders(testMessageContext, testUserContext, blogContext)
+
+  const user = userEvent.setup()
+  const viewButton = screen.getByText('view')
+  await user.click(viewButton)
+
+  const likeButton = screen.getByText('like')
+  await user.click(likeButton)
+  await user.click(likeButton)
+
+  expect(mockHandler.mock.calls).toHaveLength(2)
 })
