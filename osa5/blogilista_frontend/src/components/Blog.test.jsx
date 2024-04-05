@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MessageContext, BlogContext, UserContext } from '../App'
 import Blog from './Blog'
 
@@ -17,7 +18,11 @@ const blogs = [
     author: 'Michael Chan',
     url: 'https://reactpatterns.com/',
     likes: 7,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   },
   {
     id: '5a422aa71b54a676234d17f8',
@@ -25,7 +30,11 @@ const blogs = [
     author: 'Edsger W. Dijkstra',
     url: 'http://www.u.arizona.edu/~rubinson/copyright_violations/Go_To_Considered_Harmful.html',
     likes: 5,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   },
   {
     id: '5a422b3a1b54a676234d17f9',
@@ -33,7 +42,11 @@ const blogs = [
     author: 'Edsger W. Dijkstra',
     url: 'http://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD808.html',
     likes: 12,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   },
   {
     id: '5a422b891b54a676234d17fa',
@@ -41,7 +54,11 @@ const blogs = [
     author: 'Robert C. Martin',
     url: 'http://blog.cleancoder.com/uncle-bob/2017/05/05/TestDefinitions.html',
     likes: 10,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   },
   {
     id: '5a422ba71b54a676234d17fb',
@@ -49,7 +66,11 @@ const blogs = [
     author: 'Robert C. Martin',
     url: 'http://blog.cleancoder.com/uncle-bob/2017/03/03/TDD-Harms-Architecture.html',
     likes: 0,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   },
   {
     id: '5a422bc61b54a676234d17fc',
@@ -57,30 +78,46 @@ const blogs = [
     author: 'Robert C. Martin',
     url: 'http://blog.cleancoder.com/uncle-bob/2016/05/01/TypeWars.html',
     likes: 2,
-    user: '5a422ba71b54a676234d17fb'
+    user: {
+      id: '5a422ba71b54a676234d17fb',
+      username: 'ReactPatterns',
+      name: 'Michael Chan'
+    }
   }
 ]
 
-test('renders content', () => {
-
-  const blog = {
-    id: '5a422bc61b54a676234d17fd',
-    title: 'Component testing is done with react-testing-library',
-    author: 'hinichijou',
-    url: 'thisisurl',
-    likes: 3,
-    user: '5a422ba71b54a676234d17fb'
+const blog = {
+  id: '5a422bc61b54a676234d17fd',
+  title: 'Component testing is done with react-testing-library',
+  author: 'hinichijou',
+  url: 'thisisurl',
+  likes: 3,
+  user: {
+    id: '5a422ba71b54a676234d17fb',
+    username: 'ReactPatterns',
+    name: 'Michael Chan'
   }
+}
 
+const renderWithProviders = (
+  messageContext = { showSuccessMessage: () => { }, showErrorMessage: () => { } },
+  userContext = { user: testUser },
+  blogContext = { modifyBlog: () => { }, deleteBlog: () => { }, blogs: blogs }
+) => {
   render(
-    <MessageContext.Provider value={{ showSuccessMessage: () => { }, showErrorMessage: () => { } }}>
-      <UserContext.Provider value={{ user: testUser }}>
-        <BlogContext.Provider value={{ modifyBlog: () => { }, deleteBlog: () => { }, blogs: blogs }}>
+    <MessageContext.Provider value={messageContext}>
+      <UserContext.Provider value={userContext}>
+        <BlogContext.Provider value={blogContext}>
           <Blog blog={blog} />
         </BlogContext.Provider>
       </UserContext.Provider>
     </MessageContext.Provider>
   )
+}
+
+test('renders content', () => {
+
+  renderWithProviders()
 
   const elementTitle = screen.getByText('Component testing is done with react-testing-library', { exact: false })
   const elementAuthor = screen.getByText('hinichijou', { exact: false })
@@ -91,4 +128,27 @@ test('renders content', () => {
   expect(elementAuthor).toBeDefined()
   expect(elementUrl).toBeNull()
   expect(elementLikes).toBeNull()
+})
+
+test('clicking the view button shows also url, likes and user', async () => {
+
+  const mockHandler = vi.fn()
+
+  renderWithProviders()
+
+  const user = userEvent.setup()
+  const button = screen.getByText('view')
+  await user.click(button)
+
+  const elementTitle = screen.getByText('Component testing is done with react-testing-library', { exact: false })
+  const elementAuthor = screen.getByText('hinichijou', { exact: false })
+  const elementUrl = screen.getByText('thisisurl')
+  const elementLikes = screen.getByText('likes 3')
+  const elementUser = screen.getByText('Michael Chan')
+
+  expect(elementTitle).toBeDefined()
+  expect(elementAuthor).toBeDefined()
+  expect(elementUrl).toBeDefined()
+  expect(elementLikes).toBeDefined()
+  expect(elementUser).toBeDefined()
 })
