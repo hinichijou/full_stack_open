@@ -1,0 +1,77 @@
+const { test, expect, beforeEach, describe } = require('@playwright/test')
+const { loginWith, createBlog, expectSuccessMessage } = require('./helper')
+
+describe('Blog app', () => {
+  beforeEach(async ({ page, request }) => {
+    await request.post('/api/testing/reset')
+    await request.post('/api/users', {
+      data: {
+        name: 'Matti Luukkainen',
+        username: 'mluukkai',
+        password: 'salainen'
+      }
+    })
+
+    await page.goto('/')
+  })
+
+  test('Login form is shown', async ({ page }) => {
+    const locatorHeader = await page.getByText('Log in to application')
+    const locatorUsername = await page.getByText('username')
+    const locatorPassword = await page.getByText('password')
+    const locatorUsernameInput = await page.getByLabel('Username')
+    const locatorPasswordInput = await page.getByLabel('Password')
+    const locatorLoginButton = await page.getByRole('button', { name: 'login' })
+    await expect(locatorHeader).toBeVisible()
+    await expect(locatorUsername).toBeVisible()
+    await expect(locatorPassword).toBeVisible()
+    await expect(locatorUsernameInput).toBeVisible()
+    await expect(locatorPasswordInput).toBeVisible()
+    await expect(locatorLoginButton).toBeVisible()
+  })
+
+  describe('Login', () => {
+    test('succeeds with correct credentials', async ({ page }) => {
+      await loginWith(page, 'mluukkai', 'salainen')
+      await page.waitForLoadState()
+      const locatorBlogs = await page.getByRole('heading', { name: 'Blogs', exact: true })
+      await expect(locatorBlogs).toBeVisible()
+      await expectSuccessMessage(page, 'Login successful. Welcome')
+    })
+
+    test('fails with wrong credentials', async ({ page }) => {
+      await page.getByLabel('Username').fill('mluukkai')
+      await page.getByLabel('Password').fill('wrong')
+      await page.getByRole('button', { name: 'login' }).click()
+
+      const errorDiv = await page.locator('.error')
+      await expect(errorDiv).toContainText('wrong username or password')
+      await expect(errorDiv).toHaveCSS('border-style', 'solid')
+      await expect(errorDiv).toHaveCSS('color', 'rgb(255, 0, 0)')
+
+      await expect(page.getByText('Blogs')).not.toBeVisible()
+    })
+  })
+
+  describe('When logged in', () => {
+    beforeEach(async ({ page }) => {
+      await loginWith(page, 'mluukkai', 'salainen')
+    })
+  
+    test('a new blog can be created', async ({ page }) => {
+      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await page.waitForLoadState()
+      await expect(page.getByText('test title test author', { exact: false })).toBeVisible()
+      await expectSuccessMessage(page, `a new blog test title by test author added`)
+    })
+
+    test('a blog can be liked', async ({ page }) => {
+      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await page.waitForLoadState()
+      await page.getByRole('button', { name: 'view' }).click()
+      await page.getByRole('button', { name: 'like' }).click()
+      await page.waitForLoadState()
+      await expect(page.getByText('likes 1')).toBeVisible()
+    })
+  })
+})
