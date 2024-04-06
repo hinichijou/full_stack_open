@@ -1,0 +1,16 @@
+{
+  "name": "e2e",
+  "version": "0.0.1",
+  "description": "end-to-end testing",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright show-report"
+  },
+  "author": "Santeri Hienonen",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.43.0",
+    "@types/node": "^20.12.5"
+  }
+}
