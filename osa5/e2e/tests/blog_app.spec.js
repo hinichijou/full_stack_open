@@ -1,16 +1,10 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog, expectSuccessMessage } = require('./helper')
+const { loginWith, createBlog, expectSuccessMessage, createUser } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
     await request.post('/api/testing/reset')
-    await request.post('/api/users', {
-      data: {
-        name: 'Matti Luukkainen',
-        username: 'mluukkai',
-        password: 'salainen'
-      }
-    })
+    await createUser(request, 'Matti Luukkainen', 'mluukkai', 'salainen')
 
     await page.goto('/')
   })
@@ -61,7 +55,7 @@ describe('Blog app', () => {
     test('a new blog can be created', async ({ page }) => {
       await createBlog(page, 'test title', 'test author', 'testurl', true)
       await page.waitForLoadState()
-      await expect(page.getByText('test title test author', { exact: false })).toBeVisible()
+      await expect(page.getByText('test title test author')).toBeVisible()
       await expectSuccessMessage(page, `a new blog test title by test author added`)
     })
 
@@ -72,6 +66,32 @@ describe('Blog app', () => {
       await page.getByRole('button', { name: 'like' }).click()
       await page.waitForLoadState()
       await expect(page.getByText('likes 1')).toBeVisible()
+    })
+
+    test('a blog can be deleted by the person who created it', async ({ page }) => {
+      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await page.waitForLoadState()
+      await expect(page.getByText('test title test author')).toBeVisible()
+      await page.getByRole('button', { name: 'view' }).click()
+      //register a dialog handler
+      page.on('dialog', dialog => dialog.accept());
+      await page.getByRole('button', { name: 'remove' }).click()
+      await page.waitForLoadState()
+      await expect(page.getByText('test title test author')).not.toBeVisible()
+    })
+
+    test('a blog cannot be deleted by a person who did not create it', async ({ page, request }) => {
+      await createUser(request, 'nichijou', 'hinichijou', 'salasanainen')
+
+      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await page.waitForLoadState()
+      await expect(page.getByText('test title test author')).toBeVisible()
+      await page.getByRole('button', { name: 'logout' }).click()
+      await loginWith(page, 'hinichijou', 'salasanainen')
+      await page.waitForLoadState()
+      await expect(page.getByText('test title test author')).toBeVisible()
+      await page.getByRole('button', { name: 'view' }).click()
+      await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
     })
   })
 })

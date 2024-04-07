@@ -1,5 +1,15 @@
 const { expect } = require('@playwright/test')
 
+const createUser = async (request, name, username, password) => {
+  await request.post('/api/users', {
+    data: {
+      name: name,
+      username: username,
+      password: password
+    }
+  })
+}
+
 const loginWith = async (page, username, password)  => {
   await page.getByLabel('Username').fill(username)
   await page.getByLabel('Password').fill(password)
@@ -21,4 +31,4 @@ const expectSuccessMessage = async (page, message) => {
   await expect(successDiv).toHaveCSS('color', 'rgb(0, 128, 0)')
 }
 
-export { loginWith, createBlog, expectSuccessMessage }
+export { loginWith, createBlog, expectSuccessMessage, createUser }
