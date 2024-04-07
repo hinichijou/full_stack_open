@@ -1,5 +1,5 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
-const { loginWith, createBlog, expectSuccessMessage, createUser } = require('./helper')
+const { loginWith, createBlog, expectSuccessMessage, createUser, createBlogAndExpectVisible, likeBlogAndHide, assertBlogOrder } = require('./helper')
 
 describe('Blog app', () => {
   beforeEach(async ({ page, request }) => {
@@ -53,14 +53,14 @@ describe('Blog app', () => {
     })
   
     test('a new blog can be created', async ({ page }) => {
-      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await createBlog(page, 'test title', 'test author', 'testurl')
       await page.waitForLoadState()
       await expect(page.getByText('test title test author')).toBeVisible()
       await expectSuccessMessage(page, `a new blog test title by test author added`)
     })
 
     test('a blog can be liked', async ({ page }) => {
-      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await createBlog(page, 'test title', 'test author', 'testurl')
       await page.waitForLoadState()
       await page.getByRole('button', { name: 'view' }).click()
       await page.getByRole('button', { name: 'like' }).click()
@@ -69,7 +69,7 @@ describe('Blog app', () => {
     })
 
     test('a blog can be deleted by the person who created it', async ({ page }) => {
-      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await createBlog(page, 'test title', 'test author', 'testurl')
       await page.waitForLoadState()
       await expect(page.getByText('test title test author')).toBeVisible()
       await page.getByRole('button', { name: 'view' }).click()
@@ -83,7 +83,7 @@ describe('Blog app', () => {
     test('a blog cannot be deleted by a person who did not create it', async ({ page, request }) => {
       await createUser(request, 'nichijou', 'hinichijou', 'salasanainen')
 
-      await createBlog(page, 'test title', 'test author', 'testurl', true)
+      await createBlog(page, 'test title', 'test author', 'testurl')
       await page.waitForLoadState()
       await expect(page.getByText('test title test author')).toBeVisible()
       await page.getByRole('button', { name: 'logout' }).click()
@@ -92,6 +92,27 @@ describe('Blog app', () => {
       await expect(page.getByText('test title test author')).toBeVisible()
       await page.getByRole('button', { name: 'view' }).click()
       await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+    })
+
+    test('blogs are ordered based on the amount of likes', async ({ page }) => {
+      await createBlogAndExpectVisible(page, 'test title', 'test author', 'testurl', true)
+      await createBlogAndExpectVisible(page, 'test title2', 'test author2', 'testurl2', true)
+      await createBlogAndExpectVisible(page, 'test title3', 'test author3', 'testurl3', true)
+
+      await likeBlogAndHide(page, 'test title test author', 1)
+
+      await assertBlogOrder(page, ['test title test author'])
+
+      await likeBlogAndHide(page, 'test title2 test author2', 1)
+      await likeBlogAndHide(page, 'test title2 test author2', 2)
+
+      await assertBlogOrder(page, ['test title2 test author2', 'test title test author', 'test title3 test author3'])
+
+      await likeBlogAndHide(page, 'test title3 test author3', 1)
+      await likeBlogAndHide(page, 'test title3 test author3', 2)
+      await likeBlogAndHide(page, 'test title3 test author3', 3)
+
+      await assertBlogOrder(page, ['test title3 test author3', 'test title2 test author2', 'test title test author'])
     })
   })
 })
