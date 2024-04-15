@@ -7,21 +7,26 @@ import reducer from './reducer'
 const store = createStore(reducer)
 
 const App = () => {
-  const good = () => {
+  const good = 'GOOD'
+  const ok = 'OK'
+  const bad = 'BAD'
+  const zero = 'ZERO'
+
+  const dispatchToStore = (type) => {
     store.dispatch({
-      type: 'GOOD'
+      type: type
     })
   }
 
   return (
     <div>
-      <button onClick={good}>good</button> 
-      <button>ok</button> 
-      <button>bad</button>
-      <button>reset stats</button>
+      <button onClick={() => dispatchToStore(good)}>good</button> 
+      <button onClick={() => dispatchToStore(ok)}>ok</button> 
+      <button onClick={() => dispatchToStore(bad)}>bad</button>
+      <button onClick={() => dispatchToStore(zero)}>reset stats</button>
       <div>good {store.getState().good}</div>
-      <div>ok</div>
-      <div>bad</div>
+      <div>ok {store.getState().ok}</div>
+      <div>bad {store.getState().bad}</div>
     </div>
   )
 }
