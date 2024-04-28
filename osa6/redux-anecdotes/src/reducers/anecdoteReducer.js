@@ -1,3 +1,5 @@
+import { createSlice } from '@reduxjs/toolkit'
+
 const anecdotesAtStart = [
   'If it hurts, do it more often',
   'Adding manpower to a late software project makes it later!',
@@ -6,9 +8,6 @@ const anecdotesAtStart = [
   'Premature optimization is the root of all evil.',
   'Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.'
 ]
-
-const voteType = 'VOTE'
-const createType = 'CREATE'
 
 const getId = () => (100000 * Math.random()).toFixed(0)
 
@@ -28,16 +27,20 @@ const setAnecdotesWithSort = (anecdotes) => {
 
 const initialState = setAnecdotesWithSort(anecdotesAtStart.map(asObject))
 
-const reducer = (state = initialState, action) => {
-  console.log('state now: ', state)
-  console.log('action', action)
-
-  switch(action.type) {
-    case createType:
-      //concat should be ok as new anecdote should always start with 0 votes
-      return state.concat(action.payload)
-    case voteType:
-      const id = action.payload.id
+const anecdoteSlice = createSlice({
+  name: 'anecdote',
+  initialState,
+  reducers: {
+    createAnecdote(state, action) {
+      const content = action.payload
+      state.push({
+        content,
+        votes: 0,
+        id: getId(),
+      })
+    },
+    vote(state, action) {
+      const id = action.payload
       const anecdoteToChange = state.find(n => n.id === id)
       const changedAnecdote = { 
         ...anecdoteToChange, 
@@ -47,28 +50,9 @@ const reducer = (state = initialState, action) => {
         anecdote.id !== id ? anecdote : changedAnecdote
       )
       return setAnecdotesWithSort(newAnecdotes)
-    default:
-      return state
-  }
-}
-
-export const createAnecdote = (content) => {
-  return {
-    type: createType,
-    payload: {
-      content,
-      votes: 0,
-      id: getId()
     }
-  }
-}
+  },
+})
 
-export const vote = (id) => {
-  console.log('vote', id)
-  return {
-    type: voteType,
-    payload: { id }
-  }
-}
-
-export default reducer
+export const { createAnecdote, vote } = anecdoteSlice.actions
+export default anecdoteSlice.reducer
