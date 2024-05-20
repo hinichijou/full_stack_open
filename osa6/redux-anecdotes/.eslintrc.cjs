@@ -16,6 +16,7 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
-    "no-case-declarations": 0
+    "no-case-declarations": 0,
+    "no-unused-vars": 0
   },
 }

@@ -1,10 +1,9 @@
 import { useDispatch, useSelector } from 'react-redux'
 import { vote } from '../reducers/anecdoteReducer'
+import checkIfStringEmpty  from '../utility/utility'
 
 const AnecdoteList = () => {
   const dispatch = useDispatch()
-
-  const checkIfStringEmpty = (string) => !string || string.length === 0
 
   const anecdotes = useSelector(({ filter, anecdotes }) => {
     return checkIfStringEmpty(filter)
