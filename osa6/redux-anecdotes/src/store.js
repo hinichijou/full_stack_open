@@ -1,6 +1,6 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 
-import anecdoteReducer from './reducers/anecdoteReducer'
+import anecdoteReducer, { createAnecdote, vote } from './reducers/anecdoteReducer'
 import filterReducer from './reducers/filterReducer'
 import notificationReducer, { showNotification, setTimeoutId, clearNotification } from './reducers/notificationReducer'
 
@@ -15,16 +15,27 @@ listenerMiddleware.startListening({
     // Run whatever additional side-effect-y logic you want here
     console.log('Show notification: ', action.payload)
 
-    // Can cancel other running instances
-    listenerApi.cancelActiveListeners()
-
-    clearTimeout(listenerApi.getState().timeoutId)
+    clearTimeout(listenerApi.getState().notification.timeoutId)
 
     const newTimeoutId = setTimeout(() => {
       listenerApi.dispatch(clearNotification())
     }, 5000)
 
     listenerApi.dispatch(setTimeoutId(newTimeoutId))
+  }
+})
+
+listenerMiddleware.startListening({
+  actionCreator: createAnecdote,
+  effect: async (action, listenerApi) => listenerApi.dispatch(showNotification(`Created anecdote: ${action.payload}`))
+})
+
+listenerMiddleware.startListening({
+  actionCreator: vote,
+  effect: async (action, listenerApi) => {
+    const content = listenerApi.getState().anecdotes.find(n => n.id === action.payload).content
+    const message = `You voted: ${content}`
+    listenerApi.dispatch(showNotification(message))
   }
 })
 
