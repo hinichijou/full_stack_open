@@ -27,7 +27,7 @@ listenerMiddleware.startListening({
 
 listenerMiddleware.startListening({
   actionCreator: createAnecdote,
-  effect: async (action, listenerApi) => listenerApi.dispatch(showNotification(`Created anecdote: ${action.payload}`))
+  effect: async (action, listenerApi) => listenerApi.dispatch(showNotification(`Created anecdote: ${action.payload.content}`))
 })
 
 listenerMiddleware.startListening({
