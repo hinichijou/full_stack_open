@@ -12,14 +12,8 @@ const anecdoteSlice = createSlice({
   initialState: [],
   reducers: {
     vote(state, action) {
-      const id = action.payload
-      const anecdoteToChange = state.find(n => n.id === id)
-      const changedAnecdote = { 
-        ...anecdoteToChange, 
-        votes: anecdoteToChange.votes + 1 
-      }
       const newAnecdotes = state.map(anecdote =>
-        anecdote.id !== id ? anecdote : changedAnecdote
+        anecdote.id !== action.payload.id ? anecdote : action.payload
       )
       return setAnecdotesWithSort(newAnecdotes)
     },
@@ -27,7 +21,7 @@ const anecdoteSlice = createSlice({
       state.push(action.payload)
     },
     setAnecdotes(state, action) {
-      return action.payload
+      return setAnecdotesWithSort(action.payload)
     }
   },
 })
@@ -45,6 +39,18 @@ export const createAnecdote = content => {
   return async dispatch => {
     const newAnecdote = await anecdoteService.createNew(content)
     dispatch(appendAnecdote(newAnecdote))
+  }
+}
+
+export const voteAnecdote = anecdoteToChange => {
+  return async dispatch => {
+    const changedAnecdote = {
+      ...anecdoteToChange,
+      votes: anecdoteToChange.votes + 1
+    }
+
+    const votedAnecdote = await anecdoteService.vote(changedAnecdote)
+    dispatch(vote(votedAnecdote))
   }
 }
 
