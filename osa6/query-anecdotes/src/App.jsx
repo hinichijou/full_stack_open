@@ -1,11 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { getAnecdotes, updateAnecdote } from './requests'
+import { useNotificationDispatch } from './NotificationContext'
 
 import AnecdoteForm from './components/AnecdoteForm'
 import Notification from './components/Notification'
 
 const App = () => {
   const queryClient = useQueryClient()
+  const dispatch = useNotificationDispatch()
 
   const updateAnecdoteMutation = useMutation({
     mutationFn: updateAnecdote,
@@ -15,6 +17,7 @@ const App = () => {
         anecdote.id !== updatedAnecdote.id ? anecdote : updatedAnecdote
       )
       queryClient.setQueryData(['anecdotes'], updatedAnecdotes)
+      dispatch(`You voted: ${updatedAnecdote.content}`)
     },
   })
 

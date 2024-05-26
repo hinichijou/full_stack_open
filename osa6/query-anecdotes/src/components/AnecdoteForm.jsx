@@ -1,16 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createAnecdote } from '../requests'
+import { useNotificationDispatch } from '../NotificationContext'
 
 const AnecdoteForm = () => {
   const queryClient = useQueryClient()
+  const dispatch = useNotificationDispatch()
+
   const newAnecdoteMutation = useMutation({
     mutationFn: createAnecdote,
     onSuccess: (newAnecdote) => {
-      //queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
       const anecdotes = queryClient.getQueryData(['anecdotes'])
-      console.log(anecdotes)
       queryClient.setQueryData(['anecdotes'], anecdotes.concat(newAnecdote))
+      dispatch(`Created anecdote: ${newAnecdote.content}`)
     },
+    onError: (error) => {
+      console.log(error)
+      dispatch(error.response.data.error)
+    }
   })
 
   const onCreate = (event) => {
