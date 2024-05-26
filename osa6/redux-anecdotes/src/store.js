@@ -2,41 +2,19 @@ import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 
 import anecdoteReducer, { appendAnecdote, vote } from './reducers/anecdoteReducer'
 import filterReducer from './reducers/filterReducer'
-import notificationReducer, { showNotification, setTimeoutId, clearNotification } from './reducers/notificationReducer'
+import notificationReducer, { setNotification } from './reducers/notificationReducer'
 
 // Create the middleware instance and methods (should be in a separate file from store)
 const listenerMiddleware = createListenerMiddleware()
 
-// Add one or more listener entries that look for specific actions.
-// They may contain any sync or async logic, similar to thunks.
-listenerMiddleware.startListening({
-  actionCreator: showNotification,
-  effect: async (action, listenerApi) => {
-    // Run whatever additional side-effect-y logic you want here
-    console.log('Show notification: ', action.payload)
-
-    clearTimeout(listenerApi.getState().notification.timeoutId)
-
-    const newTimeoutId = setTimeout(() => {
-      listenerApi.dispatch(clearNotification())
-    }, 5000)
-
-    listenerApi.dispatch(setTimeoutId(newTimeoutId))
-  }
-})
-
 listenerMiddleware.startListening({
   actionCreator: appendAnecdote,
-  effect: async (action, listenerApi) => listenerApi.dispatch(showNotification(`Created anecdote: ${action.payload.content}`))
+  effect: async (action, listenerApi) => listenerApi.dispatch(setNotification(`Created anecdote: ${action.payload.content}`, 5))
 })
 
 listenerMiddleware.startListening({
   actionCreator: vote,
-  effect: async (action, listenerApi) => {
-    const content = action.payload.content
-    const message = `You voted: ${content}`
-    listenerApi.dispatch(showNotification(message))
-  }
+  effect: async (action, listenerApi) => listenerApi.dispatch(setNotification(`You voted: ${action.payload.content}`, 2))
 })
 
 const store = configureStore({

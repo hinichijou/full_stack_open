@@ -17,4 +17,20 @@ const notificationSlice = createSlice({
 })
 
 export const { showNotification, setTimeoutId, clearNotification } = notificationSlice.actions
+
+export const setNotification = (message, timeSeconds) => {
+  return async (dispatch, getState) => {
+    console.log(`Show notification: ${message} for ${timeSeconds} seconds`)
+
+    dispatch(showNotification(message))
+    clearTimeout(getState().notification.timeoutId)
+
+    const newTimeoutId = setTimeout(() => {
+      dispatch(clearNotification())
+    }, timeSeconds * 1000)
+
+    dispatch(setTimeoutId(newTimeoutId))
+  }
+}
+
 export default notificationSlice.reducer
