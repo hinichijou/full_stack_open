@@ -1,0 +1,1 @@
+osan 6 tehtävien vastaukset
