@@ -1,13 +1,17 @@
-import { useState } from 'react'
+import { useState, createContext, useContext } from 'react'
 
 import {
   Routes,
   Route,
   Link,
-  Navigate,
   useNavigate,
   useMatch
 } from "react-router-dom"
+
+import Notification from './components/Notification'
+
+export const NotificationMessageContext = createContext(null)
+export const NotificationDispatchContext = createContext(null)
 
 const Menu = () => {
   const padding = {
@@ -69,7 +73,8 @@ const CreateNew = (props) => {
   const [content, setContent] = useState('')
   const [author, setAuthor] = useState('')
   const [info, setInfo] = useState('')
-
+  const navigate = useNavigate()
+  const { notify } = useContext(NotificationDispatchContext)
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -79,6 +84,8 @@ const CreateNew = (props) => {
       info,
       votes: 0
     })
+    navigate('/')
+    notify(`A new anecdote ${content} created!`)
   }
 
   return (
@@ -95,7 +102,7 @@ const CreateNew = (props) => {
         </div>
         <div>
           url for more info
-          <input name='info' value={info} onChange={(e)=> setInfo(e.target.value)} />
+          <input name='info' value={info} onChange={(e) => setInfo(e.target.value)} />
         </div>
         <button>create</button>
       </form>
@@ -122,7 +129,7 @@ const App = () => {
     }
   ])
 
-  const [notification, setNotification] = useState('')
+  const [notification, setNotification] = useState({ message:null, timeoutId:null })
 
   const addNew = (anecdote) => {
     anecdote.id = Math.round(Math.random() * 10000)
@@ -148,16 +155,37 @@ const App = () => {
     setAnecdotes(anecdotes.map(a => a.id === id ? voted : a))
   }
 
+  const showMessage = (message) => {
+    //console.log(`Show message ${message}`)
+    clearTimeout(notification.timeoutId)
+
+    const newTimeoutId = setTimeout(() => {
+      setNotification({ message:null, timeoutId:null })
+    }, 5000)
+
+    setNotification(
+      {
+        message:message,
+        timeoutId:newTimeoutId
+      }
+    )
+  }
+
   return (
     <div>
       <h1>Software anecdotes</h1>
       <Menu />
-      <Routes>
-        <Route path="/anecdotes/:id" element={<Anecdote anecdote={anecdote} />} />
-        <Route path="/create" element={<CreateNew addNew={addNew} />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/" element={<AnecdoteList anecdotes={anecdotes} />} />
-      </Routes>
+      <NotificationMessageContext.Provider value={{ message: notification.message }}>
+        <Notification />
+      </NotificationMessageContext.Provider>
+      <NotificationDispatchContext.Provider value={{ notify: showMessage }}>
+        <Routes>
+          <Route path="/anecdotes/:id" element={<Anecdote anecdote={anecdote} />} />
+          <Route path="/create" element={<CreateNew addNew={addNew} />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/" element={<AnecdoteList anecdotes={anecdotes} />} />
+        </Routes>
+      </NotificationDispatchContext.Provider>
       <Footer />
     </div>
   )
