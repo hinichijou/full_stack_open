@@ -1,0 +1,32 @@
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+    "username": "hinichijou",
+    "name": "nichijou",
+    "password": "salainen"
+}
+### Should fail, username is required
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+    "name": "nichijou",
+    "password": "salainensana"
+}
+### Should fail, name is required
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+    "username": "nichijou",
+    "password": "salainensana"
+}
+### TODO: server validation for password length
+POST http://localhost:3003/api/users
+Content-Type: application/json
+
+{
+    "username": "nichijou",
+    "name": "hinichijou"
+}

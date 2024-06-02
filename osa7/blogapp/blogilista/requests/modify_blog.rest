@@ -1,0 +1,100 @@
+### Make sure that this is an id that exists in the database. In that case should succeed
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog",
+    "author": "modifiedblogger1",
+    "url": "thisisamodifiedblogurl",
+    "likes": "0"
+}
+### Change only title
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1",
+    "url": "thisisamodifiedblogurl",
+    "likes": "0"
+}
+### Change only author
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurl",
+    "likes": "0"
+}
+### Change only url
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurlmodified",
+    "likes": "0"
+}
+### Change only likes
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurlmodified",
+    "likes": "1"
+}
+### Undefined values are not validated, the modification is ignored and backend returns 200. So basically the client could send only the modified value and it should work the same
+### Setting empty values is blocked bu the validation (at least for strings)
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurlmodified",
+    "likes": "0"
+}
+### Should fail
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "",
+    "url": "thisisamodifiedblogurlmodified",
+    "likes": "0"
+}
+### Should fail
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "",
+    "likes": "0"
+}
+### Should pass, modification is ignored
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurlmodified"
+}
+### Should fail, number expected
+PUT http://localhost:3003/api/blogs/6608014a61f2f27b49dd04a2
+Content-Type: application/json
+
+{
+    "title": "Good solid modified blog title modified",
+    "author": "modifiedblogger1modified",
+    "url": "thisisamodifiedblogurlmodified",
+    "likes": "undefined"
+}

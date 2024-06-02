@@ -1,0 +1,61 @@
+### Success requires a valid token from login operation
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6Im5pY2hpam91IiwiaWQiOiI2NjA5OTZiNDBiMGE0NmQ1Y2Q0ZmE5NDIiLCJpYXQiOjE3MTE5MTkyOTEsImV4cCI6MTcxMTkyMjg5MX0.9etlzQoDcS57dLg9Wf-HBBLgL84FC6WWDGt2BV32Cw8
+
+{
+    "title": "Good blog3",
+    "author": "blogger3",
+    "url": "thisisablogurl3",
+    "likes": "0"
+}
+### Should fail, missing token
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+
+{
+    "title": "Good blog2",
+    "author": "blogger2",
+    "url": "thisisablogurl2",
+    "likes": "0"
+}
+### Should fail, missing title. Add token
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxMTkxNDUyMCwiZXhwIjoxNzExOTE4MTIwfQ.S8Z8jJfcfpV_7HMOI0DDJog6fac17EsMIpcvg0znuuU
+
+{
+    "author": "blogger3",
+    "url": "thisisablogurl3",
+    "likes": "0"
+}
+### Should fail, missing author. Add token
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxMTkxNDUyMCwiZXhwIjoxNzExOTE4MTIwfQ.S8Z8jJfcfpV_7HMOI0DDJog6fac17EsMIpcvg0znuuU
+
+{
+    "title": "Good blog4",
+    "url": "thisisablogurl4",
+    "likes": "0"
+}
+### Should fail, missing url. Add token
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxMTkxNDUyMCwiZXhwIjoxNzExOTE4MTIwfQ.S8Z8jJfcfpV_7HMOI0DDJog6fac17EsMIpcvg0znuuU
+
+{
+    "title": "Good blog5",
+    "author": "blogger5",
+    "likes": "2"
+}
+### Should succeed, likes not required. Add token
+POST http://localhost:3003/api/blogs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxMTkxNDUyMCwiZXhwIjoxNzExOTE4MTIwfQ.S8Z8jJfcfpV_7HMOI0DDJog6fac17EsMIpcvg0znuuU
+
+{
+    "title": "Good blog6",
+    "author": "blogger6",
+    "url": "thisisablogurl6"
+}
