@@ -10,16 +10,16 @@ const Blog = require('../models/blog')
 // }
 
 const blogsInDb = async () => {
-    const blogs = await Blog.find({})
-    return blogs.map((blogs) => blogs.toJSON())
+  const blogs = await Blog.find({})
+  return blogs.map((blogs) => blogs.toJSON())
 }
 
 const usersInDb = async () => {
-    const users = await User.find({})
-    return users.map((u) => u.toJSON())
+  const users = await User.find({})
+  return users.map((u) => u.toJSON())
 }
 
 module.exports = {
-    blogsInDb,
-    usersInDb,
+  blogsInDb,
+  usersInDb,
 }
