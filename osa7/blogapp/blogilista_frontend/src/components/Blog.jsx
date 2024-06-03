@@ -1,16 +1,18 @@
 import { useState, useContext } from 'react'
-import { MessageContext, BlogContext, UserContext } from '../App'
+
+import { BlogContext, UserContext } from '../App'
 import TextWithButton from './TextWithButton'
 import Button from './Button'
 import functions from '../utils/functions'
+import { useNotification } from '../hooks'
 
 const Blog = ({ blog }) => {
   const [fullInfoState, setBlogState] = useState(false)
   const [likeInProgress, setLikeInProgress] = useState(false)
   const [removeInProgress, setRemoveInProgress] = useState(false)
-  const { showSuccessMessage, showErrorMessage } = useContext(MessageContext)
   const { modifyBlog, deleteBlog } = useContext(BlogContext)
   const { user } = useContext(UserContext)
+  const { successNotification, errorNotification } = useNotification()
 
   const blogStyle = {
     paddingTop: 10,
@@ -33,12 +35,12 @@ const Blog = ({ blog }) => {
     try {
       const returnedBlog = await modifyBlog(newBlog)
       //console.log(returnedBlog)
-      showSuccessMessage(
+      successNotification(
         `Successfully liked the blog: ${returnedBlog.title} by ${returnedBlog.author}`,
       )
     } catch (error) {
       console.log(error)
-      showErrorMessage('Like unsuccessful. Please try again later.')
+      errorNotification('Like unsuccessful. Please try again later.')
     }
 
     functions.setNetworkRequestWaitStateFalse(setLikeInProgress, timeoutId)
@@ -60,13 +62,13 @@ const Blog = ({ blog }) => {
       const status = await deleteBlog(blog)
       //console.log(blog)
       if (status === 204)
-        showSuccessMessage(
+        successNotification(
           `Successfully removed the blog: ${blog.title} by ${blog.author}`,
         )
-      else showErrorMessage("Couldn't remove blog. Please try again later.")
+      else errorNotification("Couldn't remove blog. Please try again later.")
     } catch (error) {
       console.log(error)
-      showErrorMessage("Couldn't remove blog. Please try again later.")
+      errorNotification("Couldn't remove blog. Please try again later.")
     }
 
     functions.setNetworkRequestWaitStateFalse(setRemoveInProgress, timeoutId)

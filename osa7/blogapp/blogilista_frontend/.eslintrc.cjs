@@ -3,7 +3,7 @@ module.exports = {
   env: {
     browser: true,
     es2020: true,
-    "vitest-globals/env": true
+    'vitest-globals/env': true,
   },
   extends: [
     'eslint:recommended',
@@ -11,17 +11,17 @@ module.exports = {
     'plugin:react/jsx-runtime',
     'plugin:react-hooks/recommended',
     'plugin:vitest-globals/recommended',
-    "prettier"
+    'prettier',
   ],
   ignorePatterns: ['dist', '.eslintrc.cjs'],
   parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
   settings: { react: { version: '18.2' } },
-  plugins: ['react-refresh'],
+  plugins: ['react-refresh', 'react-hooks'],
   rules: {
-    "eqeqeq": "error",
-    "no-console": 0,
-    "react/prop-types": 0,
-    "react/react-in-jsx-scope": "off",
-    "no-unused-vars": 0
+    'eqeqeq': 'error',
+    'no-console': 0,
+    'react/prop-types': 0,
+    'react/react-in-jsx-scope': 'off',
+    'no-unused-vars': 0,
   },
 }

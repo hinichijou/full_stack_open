@@ -1,6 +1,7 @@
-import { useState, useImperativeHandle, forwardRef, useContext } from 'react'
-import { MessageContext } from '../App'
+import { useState, useImperativeHandle, forwardRef } from 'react'
+
 import functions from '../utils/functions'
+import { useNotification } from '../hooks'
 import Header from './Header'
 import Input from './Input'
 import Button from './Button'
@@ -10,7 +11,7 @@ const BlogForm = forwardRef(({ createBlog }, ref) => {
   const [newTitle, setNewTitle] = useState('')
   const [newUrl, setNewUrl] = useState('')
   const [addBlogInProgress, setAddBlogInProgress] = useState(false)
-  const { showSuccessMessage, showErrorMessage } = useContext(MessageContext)
+  const { successNotification, errorNotification } = useNotification()
 
   const titleText = 'Title:'
   const authorText = 'Author:'
@@ -24,7 +25,7 @@ const BlogForm = forwardRef(({ createBlog }, ref) => {
 
     //Seems useless to send to backend if we know required data is missing
     if (!newTitle || !newAuthor || !newUrl) {
-      showErrorMessage('Please set a title, author and an url for the blog')
+      errorNotification('Please set a title, author and an url for the blog')
       return
     }
 
@@ -43,12 +44,12 @@ const BlogForm = forwardRef(({ createBlog }, ref) => {
       const returnedBlog = await createBlog(blogObject)
       //console.log(returnedBlog)
       emptyBlogFields()
-      showSuccessMessage(
+      successNotification(
         `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
       )
     } catch (error) {
       console.log(error)
-      showErrorMessage(
+      errorNotification(
         'New blog creation unsuccessful. Please try again later.',
       )
     }

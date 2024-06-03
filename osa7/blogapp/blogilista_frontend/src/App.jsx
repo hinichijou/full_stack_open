@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef, createContext } from 'react'
-export const MessageContext = createContext(null)
+
 export const BlogContext = createContext(null)
 export const UserContext = createContext(null)
 import config from './utils/config'
 import functions from './utils/functions'
+import { useNotification } from './hooks'
 import loginService from './services/login'
 import blogService from './services/blogs'
 import Input from './components/Input'
@@ -43,17 +44,10 @@ const LoginSection = ({
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [errorState, setErrorMessage] = useState({
-    message: null,
-    msgTimeoutId: null,
-  })
-  const [successState, setSuccessMessage] = useState({
-    message: null,
-    msgTimeoutId: null,
-  })
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
+  const { successNotification, errorNotification } = useNotification()
 
   const blogSectionRef = useRef()
 
@@ -66,7 +60,14 @@ const App = () => {
   }
 
   useEffect(() => {
-    blogService.getAll().then((blogs) => setBlogsWithSort(blogs))
+    blogService
+      .getAll()
+      .then((blogs) => setBlogsWithSort(blogs))
+      .catch((error) => {
+        console.log(error.message)
+        errorNotification(error.message)
+      })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -98,18 +99,10 @@ const App = () => {
       setUser(user)
       setUsername('')
       setPassword('')
-      showSuccessMessage(`Login successful. Welcome ${user.name}`)
+      successNotification(`Login successful. Welcome ${user.name}`)
     } catch (exception) {
-      showErrorMessage('wrong username or password')
+      errorNotification('wrong username or password')
     }
-  }
-
-  const showSuccessMessage = (message) => {
-    showMessage(setSuccessMessage, message, successState.msgTimeoutId)
-  }
-
-  const showErrorMessage = (message) => {
-    showMessage(setErrorMessage, message, errorState.msgTimeoutId)
   }
 
   const showMessage = (setState, message, timeoutId) => {
@@ -130,12 +123,7 @@ const App = () => {
     window.localStorage.removeItem(config.local_userdata_key)
     setUser(null)
     blogSectionRef.current.emptyBlogFields()
-
-    showMessage(
-      setSuccessMessage,
-      'logout successful',
-      successState.msgTimeoutId,
-    )
+    successNotification('logout successful')
   }
 
   const addBlog = async (blogObject) => {
@@ -171,7 +159,6 @@ const App = () => {
 
   const renderContent = () => {
     if (user) {
-      //This could be used to pass various other parameters, but for example the addBlog is currently passed as task 5.6 required
       return (
         <UserContext.Provider value={{ user: user }}>
           <BlogContext.Provider
@@ -206,16 +193,8 @@ const App = () => {
   return (
     <div>
       {renderMainHeader()}
-      <MessageContext.Provider
-        value={{
-          showSuccessMessage: showSuccessMessage,
-          showErrorMessage: showErrorMessage,
-        }}
-      >
-        <Notification message={successState.message} classname={'success'} />
-        <Notification message={errorState.message} classname={'error'} />
-        {renderContent()}
-      </MessageContext.Provider>
+      <Notification />
+      {renderContent()}
     </div>
   )
 }

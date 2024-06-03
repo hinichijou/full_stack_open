@@ -1,15 +1,13 @@
-import PropTypes from 'prop-types'
+import { useSelector } from 'react-redux'
+import functions from '../utils/functions'
 
-const Notification = ({ message, classname }) => {
-  if (message === null) {
-    return null
-  }
-
-  return <div className={classname}>{message}</div>
-}
-
-Notification.propTypes = {
-  classname: PropTypes.string.isRequired,
+const Notification = () => {
+  const notification = useSelector((state) => state.notification.message)
+  const classname = useSelector((state) => state.notification.class)
+  const content = functions.checkIfStringEmpty(notification) ? null : (
+    <div className={classname}> {notification} </div>
+  )
+  return content
 }
 
 export default Notification

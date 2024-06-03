@@ -18,8 +18,11 @@ const setNetworkRequestWaitStateFalse = (setState, timeoutId) => {
   clearTimeout(timeoutId)
 }
 
+const checkIfStringEmpty = (string) => !string || string.length === 0
+
 export default {
   getHandleMethod,
   setNetworkRequestWaitStateTrue,
   setNetworkRequestWaitStateFalse,
+  checkIfStringEmpty,
 }
