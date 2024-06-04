@@ -1,29 +1,20 @@
-import Input from './Input'
+import { useDispatch } from 'react-redux'
 
-const LoginSection = ({
-  handleLogin,
-  username,
-  handleNameChange,
-  password,
-  handlePasswordChange,
-}) => {
+import Input from './Input'
+import { login } from '../reducers/loginReducer'
+import { useLoginField } from '../hooks'
+
+const LoginSection = () => {
+  const dispatch = useDispatch()
+
+  const username = useLoginField('username', 'username', 'text')
+  const password = useLoginField('password', 'password', 'password')
+
   return (
     <div>
-      <form onSubmit={handleLogin}>
-        <Input
-          header={'username'}
-          type={'text'}
-          value={username}
-          name={'Username'}
-          handleChange={handleNameChange}
-        />
-        <Input
-          header={'password'}
-          type={'password'}
-          value={password}
-          name={'Password'}
-          handleChange={handlePasswordChange}
-        />
+      <form onSubmit={(event) => dispatch(login(event))}>
+        <Input {...username} />
+        <Input {...password} />
         <button type="submit">login</button>
       </form>
     </div>

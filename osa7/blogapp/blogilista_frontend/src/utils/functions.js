@@ -1,10 +1,3 @@
-const getHandleMethod = (setState) => {
-  return (event) => {
-    //console.log(event.target.value)
-    setState(event.target.value)
-  }
-}
-
 const setNetworkRequestWaitStateTrue = (setState, timeout) => {
   setState(true)
 
@@ -21,7 +14,6 @@ const setNetworkRequestWaitStateFalse = (setState, timeoutId) => {
 const checkIfStringEmpty = (string) => !string || string.length === 0
 
 export default {
-  getHandleMethod,
   setNetworkRequestWaitStateTrue,
   setNetworkRequestWaitStateFalse,
   checkIfStringEmpty,

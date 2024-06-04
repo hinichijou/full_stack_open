@@ -1,5 +1,7 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 
+import loginReducer from './reducers/loginReducer'
+import userReducer, { setUser, clearUser } from './reducers/userReducer'
 import notificationReducer from './reducers/notificationReducer'
 import blogReducer, {
   appendBlog,
@@ -42,8 +44,16 @@ listenerMiddleware.startListening({
     ),
 })
 
+listenerMiddleware.startListening({
+  actionCreator: clearUser,
+  effect: async (action, listenerApi) =>
+    listenerApi.dispatch(setSuccessNotification('logout successful')),
+})
+
 const store = configureStore({
   reducer: {
+    login: loginReducer,
+    user: userReducer,
     notification: notificationReducer,
     blog: blogReducer,
     blogForm: blogFormReducer,

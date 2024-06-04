@@ -1,7 +1,6 @@
-import { useState, useContext } from 'react'
-import { useDispatch } from 'react-redux'
+import { useState } from 'react'
+import { useSelector, useDispatch } from 'react-redux'
 
-import { UserContext } from '../App'
 import TextWithButton from './TextWithButton'
 import Button from './Button'
 import functions from '../utils/functions'
@@ -11,8 +10,8 @@ const Blog = ({ blog }) => {
   const [fullInfoState, setBlogState] = useState(false)
   const [likeInProgress, setLikeInProgress] = useState(false)
   const [removeInProgress, setRemoveInProgress] = useState(false)
-  const { user } = useContext(UserContext)
   const dispatch = useDispatch()
+  const username = useSelector((state) => state.user.username)
 
   const blogStyle = {
     paddingTop: 10,
@@ -72,7 +71,7 @@ const Blog = ({ blog }) => {
             handleClick={() => like(blog)}
           />
           <div>{blog.user.name}</div>
-          {user.username === blog.user.username && (
+          {username === blog.user.username && (
             <Button
               type="button"
               onClick={() => removeBlog(blog)}

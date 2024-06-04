@@ -6,8 +6,12 @@ import BlogForm from './BlogForm'
 import Blog from './Blog'
 import Togglable from './Togglable'
 import { setFormVisibility } from '../reducers/blogFormReducer'
+import { logout } from '../reducers/loginReducer'
 
-const LoggedinSection = ({ name, handleLogout }) => {
+const LoggedinSection = () => {
+  const dispatch = useDispatch()
+  const name = useSelector((state) => state.user.name)
+
   return (
     <>
       <TextWithButton
@@ -15,7 +19,7 @@ const LoggedinSection = ({ name, handleLogout }) => {
         text={`${name} logged in`}
         buttonType={'button'}
         buttonText={'logout'}
-        handleClick={handleLogout}
+        handleClick={() => dispatch(logout())}
       />
     </>
   )
@@ -35,12 +39,12 @@ const BlogsSection = () => {
   )
 }
 
-const BlogSection = ({ name, handleLogout }) => {
+const BlogSection = () => {
   const dispatch = useDispatch()
 
   return (
     <>
-      <LoggedinSection name={name} handleLogout={handleLogout} />
+      <LoggedinSection />
       <Togglable
         buttonLabel="create new blog"
         visible={useSelector((state) => state.blogForm.visible)}
