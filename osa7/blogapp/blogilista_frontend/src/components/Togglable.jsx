@@ -1,21 +1,12 @@
-import { useState, useImperativeHandle, forwardRef } from 'react'
 import PropTypes from 'prop-types'
 
-const Togglable = forwardRef((props, ref) => {
-  const [visible, setVisible] = useState(false)
-
-  const hideWhenVisible = { display: visible ? 'none' : '' }
-  const showWhenVisible = { display: visible ? '' : 'none' }
+const Togglable = (props) => {
+  const hideWhenVisible = { display: props.visible ? 'none' : '' }
+  const showWhenVisible = { display: props.visible ? '' : 'none' }
 
   const toggleVisibility = () => {
-    setVisible(!visible)
+    props.setVisible(!props.visible)
   }
-
-  useImperativeHandle(ref, () => {
-    return {
-      toggleVisibility,
-    }
-  })
 
   return (
     <div>
@@ -28,7 +19,7 @@ const Togglable = forwardRef((props, ref) => {
       </div>
     </div>
   )
-})
+}
 
 Togglable.propTypes = {
   buttonLabel: PropTypes.string.isRequired,

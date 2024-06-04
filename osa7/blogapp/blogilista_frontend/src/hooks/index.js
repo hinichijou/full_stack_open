@@ -1,6 +1,7 @@
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 
 import { setNotification } from '../reducers/notificationReducer'
+import { setFormField } from '../reducers/blogFormReducer'
 
 export const successMessageType = 'success'
 export const errorMessageType = 'error'
@@ -36,5 +37,28 @@ export const useNotification = () => {
   return {
     successNotification,
     errorNotification,
+  }
+}
+
+export const useBlogField = (header, name) => {
+  const type = 'text'
+  const value = useSelector((state) => state.blogForm[name])
+  const dispatch = useDispatch()
+
+  const handleChange = (event) => {
+    dispatch(setFormField(name, event.target.value))
+  }
+
+  // const reset = () => {
+  //   dispatch(setForm(name, ''))
+  // }
+
+  return {
+    header,
+    name,
+    type,
+    value,
+    handleChange,
+    //reset,
   }
 }

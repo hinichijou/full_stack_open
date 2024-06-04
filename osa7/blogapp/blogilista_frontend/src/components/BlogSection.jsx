@@ -1,11 +1,11 @@
-import { useRef, useImperativeHandle, forwardRef } from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 
 import TextWithButton from './TextWithButton'
 import Header from './Header'
 import BlogForm from './BlogForm'
 import Blog from './Blog'
 import Togglable from './Togglable'
+import { setFormVisibility } from '../reducers/blogFormReducer'
 
 const LoggedinSection = ({ name, handleLogout }) => {
   return (
@@ -35,35 +35,23 @@ const BlogsSection = () => {
   )
 }
 
-const BlogSection = forwardRef(({ name, handleLogout }, ref) => {
-  const blogFormRef = useRef()
-  const blogFormToggleRef = useRef()
-
-  useImperativeHandle(ref, () => {
-    return {
-      emptyBlogFields,
-      toggleVisibility,
-    }
-  })
-
-  const emptyBlogFields = () => {
-    blogFormRef.current.emptyBlogFields()
-  }
-
-  const toggleVisibility = () => {
-    blogFormToggleRef.current.toggleVisibility()
-  }
+const BlogSection = ({ name, handleLogout }) => {
+  const dispatch = useDispatch()
 
   return (
     <>
       <LoggedinSection name={name} handleLogout={handleLogout} />
-      <Togglable buttonLabel="create new blog" ref={blogFormToggleRef}>
-        <BlogForm blogSectionRef={ref} ref={blogFormRef} />
+      <Togglable
+        buttonLabel="create new blog"
+        visible={useSelector((state) => state.blogForm.visible)}
+        setVisible={(visible) => dispatch(setFormVisibility(visible))}
+      >
+        <BlogForm />
       </Togglable>
       <BlogsSection />
     </>
   )
-})
+}
 
 BlogSection.displayName = 'BlogSection'
 

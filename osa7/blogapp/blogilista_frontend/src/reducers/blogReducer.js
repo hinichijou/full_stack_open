@@ -34,37 +34,37 @@ export const { like, appendBlog, removeBlog, setBlogs } = blogSlice.actions
 
 export const initializeBlogs = () => {
   return async (dispatch) => {
-    await blogService
-      .getAll()
-      .then((blogs) => dispatch(setBlogs(blogs)))
-      .catch((error) => {
-        console.log(error.message)
-        dispatch(setErrorNotification(error.message))
-      })
+    try {
+      const blogs = await blogService.getAll()
+      dispatch(setBlogs(blogs))
+    } catch (error) {
+      console.log(error.message)
+      dispatch(setErrorNotification(error.message))
+    }
   }
 }
 
 export const createBlog = (content) => {
   return async (dispatch) => {
-    await blogService
-      .create(content)
-      .then((newBlog) => dispatch(appendBlog(newBlog)))
-      .catch((error) => {
-        console.log(error.message)
-        dispatch(setErrorNotification(error.message))
-      })
+    try {
+      const newBlog = await blogService.create(content)
+      dispatch(appendBlog(newBlog))
+    } catch (error) {
+      console.log(error.message)
+      dispatch(setErrorNotification(error.message))
+    }
   }
 }
 
 export const deleteBlog = (blogToDelete) => {
   return async (dispatch) => {
-    await blogService
-      .deleteBlog(blogToDelete)
-      .then(() => dispatch(removeBlog(blogToDelete)))
-      .catch((error) => {
-        console.log(error.message)
-        dispatch(setErrorNotification(error.message))
-      })
+    try {
+      await blogService.deleteBlog(blogToDelete)
+      dispatch(removeBlog(blogToDelete))
+    } catch (error) {
+      console.log(error.message)
+      dispatch(setErrorNotification(error.message))
+    }
   }
 }
 
@@ -75,13 +75,13 @@ export const likeBlog = (blogToChange) => {
       likes: blogToChange.likes + 1,
     }
 
-    await blogService
-      .modify(changedBlog)
-      .then((likedBlog) => dispatch(like(likedBlog)))
-      .catch((error) => {
-        console.log(error.message)
-        dispatch(setErrorNotification(error.message))
-      })
+    try {
+      const likedBlog = await blogService.modify(changedBlog)
+      dispatch(like(likedBlog))
+    } catch (error) {
+      console.log(error.message)
+      dispatch(setErrorNotification(error.message))
+    }
   }
 }
 

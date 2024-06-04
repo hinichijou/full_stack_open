@@ -6,6 +6,7 @@ import blogReducer, {
   like,
   removeBlog,
 } from './reducers/blogReducer'
+import blogFormReducer from './reducers/blogFormReducer'
 import { setSuccessNotification } from './hooks'
 
 // Create the middleware instance and methods (should be in a separate file from store)
@@ -45,6 +46,7 @@ const store = configureStore({
   reducer: {
     notification: notificationReducer,
     blog: blogReducer,
+    blogForm: blogFormReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(listenerMiddleware.middleware),

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, createContext } from 'react'
+import { useState, useEffect, createContext } from 'react'
 import { useDispatch } from 'react-redux'
 
 export const UserContext = createContext(null)
@@ -8,6 +8,7 @@ import { useNotification } from './hooks'
 import loginService from './services/login'
 import blogService from './services/blogs'
 import { initializeBlogs } from './reducers/blogReducer'
+import { clearForm } from './reducers/blogFormReducer'
 import Input from './components/Input'
 import Header from './components/Header'
 import Notification from './components/Notification'
@@ -50,7 +51,6 @@ const App = () => {
   const { successNotification, errorNotification } = useNotification()
 
   const dispatch = useDispatch()
-  const blogSectionRef = useRef()
 
   //The dispatch function reference will be stable as long as the same store instance is being passed to the <Provider>. Normally, that store instance never changes in an application.
   //However, the React hooks lint rules do not know that dispatch should be stable, and will warn that the dispatch variable should be added to dependency arrays for useEffect and useCallback. The simplest solution is to do just that
@@ -96,7 +96,7 @@ const App = () => {
   const logout = () => {
     window.localStorage.removeItem(config.local_userdata_key)
     setUser(null)
-    blogSectionRef.current.emptyBlogFields()
+    dispatch(clearForm())
     successNotification('logout successful')
   }
 
@@ -110,11 +110,7 @@ const App = () => {
     if (user) {
       return (
         <UserContext.Provider value={{ user: user }}>
-          <BlogSection
-            name={user.name}
-            handleLogout={logout}
-            ref={blogSectionRef}
-          />
+          <BlogSection name={user.name} handleLogout={logout} />
         </UserContext.Provider>
       )
     }
