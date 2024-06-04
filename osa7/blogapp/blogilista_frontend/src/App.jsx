@@ -9,40 +9,10 @@ import loginService from './services/login'
 import blogService from './services/blogs'
 import { initializeBlogs } from './reducers/blogReducer'
 import { clearForm } from './reducers/blogFormReducer'
-import Input from './components/Input'
 import Header from './components/Header'
 import Notification from './components/Notification'
 import BlogSection from './components/BlogSection'
-
-const LoginSection = ({
-  handleLogin,
-  username,
-  handleNameChange,
-  password,
-  handlePasswordChange,
-}) => {
-  return (
-    <div>
-      <form onSubmit={handleLogin}>
-        <Input
-          header={'username'}
-          type={'text'}
-          value={username}
-          name={'Username'}
-          handleChange={handleNameChange}
-        />
-        <Input
-          header={'password'}
-          type={'password'}
-          value={password}
-          name={'Password'}
-          handleChange={handlePasswordChange}
-        />
-        <button type="submit">login</button>
-      </form>
-    </div>
-  )
-}
+import LoginSection from './components/LoginSection'
 
 const App = () => {
   const [username, setUsername] = useState('')
