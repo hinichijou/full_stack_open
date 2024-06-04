@@ -1,7 +1,7 @@
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit'
 
 import loginReducer from './reducers/loginReducer'
-import userReducer, { setUser, clearUser } from './reducers/userReducer'
+import userReducer, { clearUser } from './reducers/userReducer'
 import notificationReducer from './reducers/notificationReducer'
 import blogReducer, {
   appendBlog,
@@ -9,6 +9,7 @@ import blogReducer, {
   removeBlog,
 } from './reducers/blogReducer'
 import blogFormReducer from './reducers/blogFormReducer'
+import inProgressReducer from './reducers/inProgressReducer'
 import { setSuccessNotification } from './hooks'
 
 // Create the middleware instance and methods (should be in a separate file from store)
@@ -57,6 +58,7 @@ const store = configureStore({
     notification: notificationReducer,
     blog: blogReducer,
     blogForm: blogFormReducer,
+    inProgress: inProgressReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().prepend(listenerMiddleware.middleware),

@@ -1,6 +1,10 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 import blogService from '../services/blogs'
+import {
+  setLikeBlogInProgress,
+  setRemoveBlogInProgress,
+} from '../reducers/inProgressReducer'
 import { setErrorNotification } from '../hooks'
 
 const setBlogsWithSort = (blogs) => {
@@ -57,7 +61,21 @@ export const createBlog = (content) => {
 }
 
 export const deleteBlog = (blogToDelete) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
+    if (
+      getState().inProgress.removeInProgress ||
+      !window.confirm(
+        `Remove blog ${blogToDelete.title} by ${blogToDelete.author}?`,
+      )
+    )
+      return
+
+    dispatch(setRemoveBlogInProgress(true))
+
+    const timeoutId = setTimeout(() => {
+      dispatch(setRemoveBlogInProgress(false))
+    }, 5000)
+
     try {
       await blogService.deleteBlog(blogToDelete)
       dispatch(removeBlog(blogToDelete))
@@ -65,11 +83,22 @@ export const deleteBlog = (blogToDelete) => {
       console.log(error.message)
       dispatch(setErrorNotification(error.message))
     }
+
+    dispatch(setRemoveBlogInProgress(false))
+    clearTimeout(timeoutId)
   }
 }
 
 export const likeBlog = (blogToChange) => {
-  return async (dispatch) => {
+  return async (dispatch, getState) => {
+    if (getState().inProgress.likeInProgress) return
+
+    dispatch(setLikeBlogInProgress(true))
+
+    const timeoutId = setTimeout(() => {
+      dispatch(setLikeBlogInProgress(false))
+    }, 5000)
+
     const changedBlog = {
       ...blogToChange,
       likes: blogToChange.likes + 1,
@@ -82,6 +111,9 @@ export const likeBlog = (blogToChange) => {
       console.log(error.message)
       dispatch(setErrorNotification(error.message))
     }
+
+    dispatch(setLikeBlogInProgress(false))
+    clearTimeout(timeoutId)
   }
 }
 

@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 import { createBlog } from '../reducers/blogReducer'
+import { setAddBlogInProgress } from '../reducers/inProgressReducer'
 import { setErrorNotification } from '../hooks'
 
 const initialState = {
@@ -18,9 +19,6 @@ const blogFormSlice = createSlice({
     setForm(state, action) {
       state[action.payload.name] = action.payload.content
     },
-    setAddBlogInProgress(state, action) {
-      state.addBlogInProgress = action.payload
-    },
     setFormVisibility(state, action) {
       state.visible = action.payload
     },
@@ -30,8 +28,7 @@ const blogFormSlice = createSlice({
   },
 })
 
-export const { setForm, setAddBlogInProgress, setFormVisibility, clearForm } =
-  blogFormSlice.actions
+export const { setForm, setFormVisibility, clearForm } = blogFormSlice.actions
 
 export const setFormField = (name, content) => {
   return (dispatch) => {
@@ -47,12 +44,14 @@ export const sendBlogForm = (event) => {
   return async (dispatch, getState) => {
     event.preventDefault()
 
-    const state = getState().blogForm
+    const state = getState()
 
-    if (state.addBlogInProgress) return
+    if (state.inProgress.addBlogInProgress) return
+
+    const formState = state.blogForm
 
     //Seems useless to send to backend if we know required data is missing
-    if (!state.title || !state.author || !state.url) {
+    if (!formState.title || !formState.author || !formState.url) {
       dispatch(
         setErrorNotification(
           'Please set a title, author and an url for the blog',
@@ -62,9 +61,9 @@ export const sendBlogForm = (event) => {
     }
 
     const blogObject = {
-      title: state.title,
-      author: state.author,
-      url: state.url,
+      title: formState.title,
+      author: formState.author,
+      url: formState.url,
     }
 
     dispatch(setAddBlogInProgress(true))

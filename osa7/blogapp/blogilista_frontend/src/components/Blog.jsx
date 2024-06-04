@@ -3,13 +3,10 @@ import { useSelector, useDispatch } from 'react-redux'
 
 import TextWithButton from './TextWithButton'
 import Button from './Button'
-import functions from '../utils/functions'
 import { likeBlog, deleteBlog } from '../reducers/blogReducer'
 
 const Blog = ({ blog }) => {
   const [fullInfoState, setBlogState] = useState(false)
-  const [likeInProgress, setLikeInProgress] = useState(false)
-  const [removeInProgress, setRemoveInProgress] = useState(false)
   const dispatch = useDispatch()
   const username = useSelector((state) => state.user.username)
 
@@ -19,36 +16,6 @@ const Blog = ({ blog }) => {
     border: 'solid',
     borderWidth: 1,
     marginBottom: 5,
-  }
-
-  const like = async (blog) => {
-    if (likeInProgress) return
-
-    const timeoutId = functions.setNetworkRequestWaitStateTrue(
-      setLikeInProgress,
-      5000,
-    )
-
-    dispatch(likeBlog(blog))
-
-    functions.setNetworkRequestWaitStateFalse(setLikeInProgress, timeoutId)
-  }
-
-  const removeBlog = async (blog) => {
-    if (
-      removeInProgress ||
-      !window.confirm(`Remove blog ${blog.title} by ${blog.author}?`)
-    )
-      return
-
-    const timeoutId = functions.setNetworkRequestWaitStateTrue(
-      setRemoveInProgress,
-      5000,
-    )
-
-    dispatch(deleteBlog(blog))
-
-    functions.setNetworkRequestWaitStateFalse(setRemoveInProgress, timeoutId)
   }
 
   const renderBlog = () => {
@@ -68,13 +35,13 @@ const Blog = ({ blog }) => {
             text={`likes ${blog.likes}`}
             buttonType={'button'}
             buttonText={'like'}
-            handleClick={() => like(blog)}
+            handleClick={() => dispatch(likeBlog(blog))}
           />
           <div>{blog.user.name}</div>
           {username === blog.user.username && (
             <Button
               type="button"
-              onClick={() => removeBlog(blog)}
+              onClick={() => dispatch(deleteBlog(blog))}
               text="remove"
             />
           )}

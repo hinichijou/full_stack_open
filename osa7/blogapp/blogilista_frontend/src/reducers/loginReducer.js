@@ -52,7 +52,7 @@ export const login = (event) => {
       blogService.setToken(user.token)
       dispatch(setUser(user))
       dispatch(clearLogin())
-      setSuccessNotification(`Login successful. Welcome ${user.name}`)
+      dispatch(setSuccessNotification(`Login successful. Welcome ${user.name}`))
     } catch (error) {
       console.log(error.message)
       dispatch(
