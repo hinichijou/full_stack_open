@@ -1,5 +1,6 @@
-import { useRef, useImperativeHandle, forwardRef, useContext } from 'react'
-import { BlogContext } from '../App'
+import { useRef, useImperativeHandle, forwardRef } from 'react'
+import { useSelector } from 'react-redux'
+
 import TextWithButton from './TextWithButton'
 import Header from './Header'
 import BlogForm from './BlogForm'
@@ -21,7 +22,7 @@ const LoggedinSection = ({ name, handleLogout }) => {
 }
 
 const BlogsSection = () => {
-  const { blogs } = useContext(BlogContext)
+  const blogs = useSelector((state) => state.blog)
   const blogElements = []
   for (const blog of blogs) {
     blogElements.push(<Blog key={blog.id} blog={blog} />)
@@ -34,7 +35,7 @@ const BlogsSection = () => {
   )
 }
 
-const BlogSection = forwardRef(({ name, handleLogout, createBlog }, ref) => {
+const BlogSection = forwardRef(({ name, handleLogout }, ref) => {
   const blogFormRef = useRef()
   const blogFormToggleRef = useRef()
 
@@ -57,7 +58,7 @@ const BlogSection = forwardRef(({ name, handleLogout, createBlog }, ref) => {
     <>
       <LoggedinSection name={name} handleLogout={handleLogout} />
       <Togglable buttonLabel="create new blog" ref={blogFormToggleRef}>
-        <BlogForm createBlog={createBlog} ref={blogFormRef} />
+        <BlogForm blogSectionRef={ref} ref={blogFormRef} />
       </Togglable>
       <BlogsSection />
     </>

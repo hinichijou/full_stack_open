@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef, createContext } from 'react'
+import { useDispatch } from 'react-redux'
 
-export const BlogContext = createContext(null)
 export const UserContext = createContext(null)
 import config from './utils/config'
 import functions from './utils/functions'
 import { useNotification } from './hooks'
 import loginService from './services/login'
 import blogService from './services/blogs'
+import { initializeBlogs } from './reducers/blogReducer'
 import Input from './components/Input'
 import Header from './components/Header'
 import Notification from './components/Notification'
@@ -43,32 +44,19 @@ const LoginSection = ({
 }
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const { successNotification, errorNotification } = useNotification()
 
+  const dispatch = useDispatch()
   const blogSectionRef = useRef()
 
-  const setBlogsWithSort = (blogs) => {
-    //Sort mutatoiva, tässä tapauksessa ok. Kopioiva versio -> toSorted
-    blogs.sort((a, b) => a.likes - b.likes).reverse()
-    //console.log(blogs)
-
-    setBlogs(blogs)
-  }
-
+  //The dispatch function reference will be stable as long as the same store instance is being passed to the <Provider>. Normally, that store instance never changes in an application.
+  //However, the React hooks lint rules do not know that dispatch should be stable, and will warn that the dispatch variable should be added to dependency arrays for useEffect and useCallback. The simplest solution is to do just that
   useEffect(() => {
-    blogService
-      .getAll()
-      .then((blogs) => setBlogsWithSort(blogs))
-      .catch((error) => {
-        console.log(error.message)
-        errorNotification(error.message)
-      })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    dispatch(initializeBlogs())
+  }, [dispatch])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem(
@@ -105,50 +93,11 @@ const App = () => {
     }
   }
 
-  const showMessage = (setState, message, timeoutId) => {
-    //console.log(timeoutId)
-    clearTimeout(timeoutId)
-
-    const newTimeoutId = setTimeout(() => {
-      setState({ message: null, msgTimeoutId: null })
-    }, 5000)
-
-    setState({
-      message: message,
-      msgTimeoutId: newTimeoutId,
-    })
-  }
-
   const logout = () => {
     window.localStorage.removeItem(config.local_userdata_key)
     setUser(null)
     blogSectionRef.current.emptyBlogFields()
     successNotification('logout successful')
-  }
-
-  const addBlog = async (blogObject) => {
-    blogSectionRef.current.toggleVisibility()
-    const returnedBlog = await blogService.create(blogObject)
-    setBlogsWithSort(blogs.concat(returnedBlog))
-
-    return returnedBlog
-  }
-
-  const modifyBlog = async (blogObject) => {
-    const returnedBlog = await blogService.modify(blogObject)
-    setBlogsWithSort(
-      blogs.map((blog) => (blog.id !== returnedBlog.id ? blog : returnedBlog)),
-    )
-
-    return returnedBlog
-  }
-
-  const deleteBlog = async (blogObject) => {
-    const status = await blogService.deleteBlog(blogObject)
-    if (status === 204)
-      setBlogsWithSort(blogs.filter((b) => b.id !== blogObject.id))
-
-    return status
   }
 
   const renderMainHeader = () => {
@@ -161,20 +110,11 @@ const App = () => {
     if (user) {
       return (
         <UserContext.Provider value={{ user: user }}>
-          <BlogContext.Provider
-            value={{
-              modifyBlog: modifyBlog,
-              deleteBlog: deleteBlog,
-              blogs: blogs,
-            }}
-          >
-            <BlogSection
-              name={user.name}
-              handleLogout={logout}
-              createBlog={addBlog}
-              ref={blogSectionRef}
-            />
-          </BlogContext.Provider>
+          <BlogSection
+            name={user.name}
+            handleLogout={logout}
+            ref={blogSectionRef}
+          />
         </UserContext.Provider>
       )
     }

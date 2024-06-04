@@ -1,17 +1,20 @@
 import { useState, useImperativeHandle, forwardRef } from 'react'
+import { useDispatch } from 'react-redux'
 
 import functions from '../utils/functions'
 import { useNotification } from '../hooks'
+import { createBlog } from '../reducers/blogReducer'
 import Header from './Header'
 import Input from './Input'
 import Button from './Button'
 
-const BlogForm = forwardRef(({ createBlog }, ref) => {
+const BlogForm = forwardRef(({ blogSectionRef }, ref) => {
   const [newAuthor, setNewAuthor] = useState('')
   const [newTitle, setNewTitle] = useState('')
   const [newUrl, setNewUrl] = useState('')
   const [addBlogInProgress, setAddBlogInProgress] = useState(false)
-  const { successNotification, errorNotification } = useNotification()
+  const { errorNotification: errorNotification } = useNotification()
+  const dispatch = useDispatch()
 
   const titleText = 'Title:'
   const authorText = 'Author:'
@@ -40,19 +43,10 @@ const BlogForm = forwardRef(({ createBlog }, ref) => {
       5000,
     )
 
-    try {
-      const returnedBlog = await createBlog(blogObject)
-      //console.log(returnedBlog)
-      emptyBlogFields()
-      successNotification(
-        `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`,
-      )
-    } catch (error) {
-      console.log(error)
-      errorNotification(
-        'New blog creation unsuccessful. Please try again later.',
-      )
-    }
+    blogSectionRef.current.toggleVisibility()
+    dispatch(createBlog(blogObject))
+
+    emptyBlogFields()
 
     functions.setNetworkRequestWaitStateFalse(setAddBlogInProgress, timeoutId)
   }

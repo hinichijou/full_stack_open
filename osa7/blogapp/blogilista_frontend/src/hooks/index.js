@@ -2,27 +2,35 @@ import { useDispatch } from 'react-redux'
 
 import { setNotification } from '../reducers/notificationReducer'
 
-const successMessageType = 'success'
-const errorMessageType = 'error'
-const basicNotificationTimeSeconds = 5
+export const successMessageType = 'success'
+export const errorMessageType = 'error'
+export const basicNotificationTimeSeconds = 5
+
+export const setSuccessNotification = (message) => {
+  return setNotification(
+    message,
+    successMessageType,
+    basicNotificationTimeSeconds,
+  )
+}
+
+export const setErrorNotification = (message) => {
+  return setNotification(
+    message,
+    errorMessageType,
+    basicNotificationTimeSeconds,
+  )
+}
 
 export const useNotification = () => {
   const dispatch = useDispatch()
 
   const successNotification = (message) => {
-    dispatch(
-      setNotification(
-        message,
-        successMessageType,
-        basicNotificationTimeSeconds,
-      ),
-    )
+    dispatch(setSuccessNotification(message))
   }
 
   const errorNotification = (message) => {
-    dispatch(
-      setNotification(message, errorMessageType, basicNotificationTimeSeconds),
-    )
+    dispatch(setErrorNotification(message))
   }
 
   return {
