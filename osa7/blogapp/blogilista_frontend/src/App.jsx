@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import { Routes, Route } from 'react-router-dom'
 
 import { initializeBlogs } from './reducers/blogReducer'
 import { initializeUser } from './reducers/userReducer'
@@ -7,6 +8,9 @@ import Header from './components/Header'
 import Notification from './components/Notification'
 import BlogSection from './components/BlogSection'
 import LoginSection from './components/LoginSection'
+import UsersSection from './components/UsersSection'
+import LoggedinSection from './components/LoggedinSection'
+import NavigationMenu from './components/NavigationMenu'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -21,14 +25,30 @@ const App = () => {
   const user = useSelector((state) => state.user)
 
   const renderMainHeader = () => {
-    if (user) return <Header text={'Blogs'} level={'h1'} />
+    if (user) {
+      return (
+        <>
+          <NavigationMenu />
+          <LoggedinSection />
+          <Header text={'Blogs'} level={'h1'} />
+        </>
+      )
+    }
 
     return <Header text={'Log in to application'} level={'h1'} />
   }
 
   const renderContent = () => {
-    if (user) return <BlogSection />
-
+    if (user) {
+      return (
+        <>
+          <Routes>
+            <Route path="/" element={<BlogSection />} />
+            <Route path="/users" element={<UsersSection />} />
+          </Routes>
+        </>
+      )
+    }
     return <LoginSection />
   }
 

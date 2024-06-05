@@ -1,29 +1,10 @@
 import { useSelector, useDispatch } from 'react-redux'
 
-import TextWithButton from './TextWithButton'
 import Header from './Header'
 import BlogForm from './BlogForm'
 import Blog from './Blog'
 import Togglable from './Togglable'
 import { setFormVisibility } from '../reducers/blogFormReducer'
-import { logout } from '../reducers/loginReducer'
-
-const LoggedinSection = () => {
-  const dispatch = useDispatch()
-  const name = useSelector((state) => state.user.name)
-
-  return (
-    <>
-      <TextWithButton
-        tag={'p'}
-        text={`${name} logged in`}
-        buttonType={'button'}
-        buttonText={'logout'}
-        handleClick={() => dispatch(logout())}
-      />
-    </>
-  )
-}
 
 const BlogsSection = () => {
   const blogs = useSelector((state) => state.blog)
@@ -44,7 +25,6 @@ const BlogSection = () => {
 
   return (
     <>
-      <LoggedinSection />
       <Togglable
         buttonLabel="create new blog"
         visible={useSelector((state) => state.blogForm.visible)}
