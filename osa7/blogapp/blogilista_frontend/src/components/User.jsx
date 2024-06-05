@@ -17,7 +17,9 @@ const User = () => {
     blogElements.push(
       <ul key={blog.id}>
         <li key={blog.id}>
-          <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
+          <Link to={`/blogs/${blog.id}`} state={{ selectedBlog: blog }}>
+            {blog.title}
+          </Link>
         </li>
       </ul>,
     )

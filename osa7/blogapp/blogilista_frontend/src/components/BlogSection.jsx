@@ -2,7 +2,7 @@ import { useSelector, useDispatch } from 'react-redux'
 
 import Header from './Header'
 import BlogForm from './BlogForm'
-import Blog from './Blog'
+import ListBlog from './ListBlog'
 import Togglable from './Togglable'
 import { setFormVisibility } from '../reducers/blogFormReducer'
 
@@ -10,7 +10,7 @@ const BlogsSection = () => {
   const blogs = useSelector((state) => state.blog)
   const blogElements = []
   for (const blog of blogs) {
-    blogElements.push(<Blog key={blog.id} blog={blog} />)
+    blogElements.push(<ListBlog key={blog.id} blog={blog} />)
   }
   return (
     <>

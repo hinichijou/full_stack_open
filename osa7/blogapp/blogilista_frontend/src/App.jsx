@@ -9,9 +9,9 @@ import Notification from './components/Notification'
 import BlogSection from './components/BlogSection'
 import LoginSection from './components/LoginSection'
 import UsersSection from './components/UsersSection'
-import LoggedinSection from './components/LoggedinSection'
-import NavigationMenu from './components/NavigationMenu'
+import TopBar from './components/TopBar'
 import User from './components/User'
+import Blog from './components/Blog'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -29,8 +29,7 @@ const App = () => {
     if (user) {
       return (
         <>
-          <NavigationMenu />
-          <LoggedinSection />
+          <TopBar />
           <Header text={'Blogs'} level={'h1'} />
         </>
       )
@@ -44,6 +43,7 @@ const App = () => {
       return (
         <>
           <Routes>
+            <Route path="/blogs/:id" element={<Blog />} />
             <Route path="/users/:id" element={<User />} />
             <Route path="/users" element={<UsersSection />} />
             <Route path="/" element={<BlogSection />} />

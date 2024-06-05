@@ -1,69 +1,51 @@
-import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
+import { useLocation } from 'react-router'
+import { useNavigate } from 'react-router-dom'
 
+import Header from './Header'
 import TextWithButton from './TextWithButton'
 import Button from './Button'
 import { likeBlog, deleteBlog } from '../reducers/blogReducer'
 
-const Blog = ({ blog }) => {
-  const [fullInfoState, setBlogState] = useState(false)
+const Blog = () => {
   const dispatch = useDispatch()
+  const navigate = useNavigate()
   const username = useSelector((state) => state.user.username)
+  const blogs = useSelector((state) => state.blog)
 
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5,
-  }
+  //This way we are hooked to the react state.
+  //Seems sort of dumb as we already have the same information but not sure how to update the blog passed as state when voting.
+  //This way the view gets re-rendered after a like.
+  const blogById = (id) => blogs.find((a) => a.id === id)
+  const blog = blogById(useLocation().state.selectedBlog.id)
 
-  const renderBlog = () => {
-    if (fullInfoState) {
-      return (
-        <>
-          <TextWithButton
-            tag={'div'}
-            text={`${blog.title} ${blog.author}`}
-            buttonType={'button'}
-            buttonText={'hide'}
-            handleClick={() => setBlogState(false)}
-          />
-          <div>{blog.url}</div>
-          <TextWithButton
-            tag={'div'}
-            text={`likes ${blog.likes}`}
-            buttonType={'button'}
-            buttonText={'like'}
-            handleClick={() => dispatch(likeBlog(blog))}
-          />
-          <div>{blog.user.name}</div>
-          {username === blog.user.username && (
-            <Button
-              type="button"
-              onClick={() => dispatch(deleteBlog(blog))}
-              text="remove"
-            />
-          )}
-        </>
-      )
-    }
-
-    return (
-      <TextWithButton
-        tag={'span'}
-        text={`${blog.title} ${blog.author}`}
-        buttonType={'button'}
-        buttonText={'view'}
-        handleClick={() => setBlogState(true)}
-      />
-    )
-  }
+  if (!blog) return null
 
   return (
-    <div style={blogStyle}>
-      <div>{renderBlog()}</div>
-    </div>
+    <>
+      <Header text={blog.title} level={'h2'} />
+      <div>
+        <a href={blog.url}>{blog.url}</a>
+      </div>
+      <TextWithButton
+        tag={'div'}
+        text={`likes ${blog.likes}`}
+        buttonType={'button'}
+        buttonText={'like'}
+        handleClick={() => dispatch(likeBlog(blog))}
+      />
+      <div>added by {blog.user.name}</div>
+      {username === blog.user.username && (
+        <Button
+          type="button"
+          onClick={() => {
+            dispatch(deleteBlog(blog))
+            navigate('/')
+          }}
+          text="remove"
+        />
+      )}
+    </>
   )
 }
 

@@ -10,7 +10,7 @@ const UsersSection = () => {
   const userElements = []
 
   for (const blogsForUser of Object.entries(blogsByUser)) {
-    console.log(blogsForUser)
+    //console.log(blogsForUser)
     userElements.push(
       <ListUser key={blogsForUser[0]} userBlogs={blogsForUser} />,
     )
