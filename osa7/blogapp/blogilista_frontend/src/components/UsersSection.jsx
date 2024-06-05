@@ -1,7 +1,7 @@
 import { useSelector } from 'react-redux'
 
 import Header from './Header'
-import User from './User'
+import ListUser from './ListUser'
 
 const UsersSection = () => {
   const blogs = useSelector((state) => state.blog)
@@ -10,8 +10,10 @@ const UsersSection = () => {
   const userElements = []
 
   for (const blogsForUser of Object.entries(blogsByUser)) {
-    //console.log(blogsForUser)
-    userElements.push(<User key={blogsForUser[0]} userBlogs={blogsForUser} />)
+    console.log(blogsForUser)
+    userElements.push(
+      <ListUser key={blogsForUser[0]} userBlogs={blogsForUser} />,
+    )
   }
 
   return (

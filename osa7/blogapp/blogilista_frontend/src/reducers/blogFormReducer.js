@@ -8,7 +8,6 @@ const initialState = {
   title: '',
   author: '',
   url: '',
-  addBlogInProgress: false,
   visible: false,
 }
 

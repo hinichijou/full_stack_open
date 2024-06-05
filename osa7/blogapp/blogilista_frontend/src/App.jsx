@@ -11,6 +11,7 @@ import LoginSection from './components/LoginSection'
 import UsersSection from './components/UsersSection'
 import LoggedinSection from './components/LoggedinSection'
 import NavigationMenu from './components/NavigationMenu'
+import User from './components/User'
 
 const App = () => {
   const dispatch = useDispatch()
@@ -43,8 +44,9 @@ const App = () => {
       return (
         <>
           <Routes>
-            <Route path="/" element={<BlogSection />} />
+            <Route path="/users/:id" element={<User />} />
             <Route path="/users" element={<UsersSection />} />
+            <Route path="/" element={<BlogSection />} />
           </Routes>
         </>
       )
