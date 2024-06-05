@@ -1,6 +1,5 @@
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
-const User = require('../models/user')
 const logger = require('../utils/logger')
 const { blogExtractor } = require('../utils/middleware')
 
@@ -89,6 +88,26 @@ blogsRouter.put('/:id', async (request, response) => {
     runValidators: true,
   }).populate('user', { username: 1, name: 1, id: 1 })
   response.json(updatedblog)
+})
+
+blogsRouter.post('/:id/comments', blogExtractor, async (request, response) => {
+  if (!request.user)
+    return response
+      .status(request.userstatus)
+      .json({ error: request.userstatusmessage })
+
+  if (!request.blog)
+    return response
+      .status(request.blogstatus)
+      .json({ error: request.blogstatusmessage })
+
+  const blog = request.blog
+  const comment = request.body.comment
+
+  blog.comments.push(comment)
+  await blog.save()
+
+  response.status(204).end()
 })
 
 module.exports = blogsRouter

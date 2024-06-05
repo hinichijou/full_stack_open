@@ -1,0 +1,25 @@
+### Make sure that this is an id that exists in the database. In that case should succeed
+### Success requires a valid token from login operation
+POST http://localhost:3003/api/blogs/6660c09777008b20b0ccf0fc/comments
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxNzYxNjc1MiwiZXhwIjoxNzE3NjIwMzUyfQ.KowpSi474zfGOq58KeibZmXAn-A6HPSLovbKgVtbdas
+Content-Type: application/json
+
+{
+    "comment": "Test comment"
+}
+### Setting empty values is blocked by the validation
+POST http://localhost:3003/api/blogs/6660c09777008b20b0ccf0fc/comments
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImhpbmljaGlqb3UiLCJpZCI6IjY2MDk5NTU3MGIwYTQ2ZDVjZDRmYTkzZSIsImlhdCI6MTcxNzYxNjc1MiwiZXhwIjoxNzE3NjIwMzUyfQ.KowpSi474zfGOq58KeibZmXAn-A6HPSLovbKgVtbdas
+Content-Type: application/json
+
+{
+    "comment": ""
+}
+
+### Should cause an authorization error without a token
+POST http://localhost:3003/api/blogs/6660c09777008b20b0ccf0fc/comments
+Content-Type: application/json
+
+{
+    "comment": "Test comment"
+}

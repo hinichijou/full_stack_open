@@ -21,6 +21,28 @@ const Blog = () => {
 
   if (!blog) return null
 
+  const renderComments = () => {
+    if (!blog.comments) return null
+
+    const commentElements = []
+
+    for (const comment of blog.comments) {
+      commentElements.push(
+        <ul key={blog.id}>
+          <li key={blog.id}>{comment}</li>
+        </ul>,
+      )
+    }
+
+    const renderElements = () => {
+      if (commentElements.length > 0) return commentElements
+
+      return <span>No comments for this blog. How about posting one now?</span>
+    }
+
+    return <>{renderElements()}</>
+  }
+
   return (
     <>
       <Header text={blog.title} level={'h2'} />
@@ -45,6 +67,8 @@ const Blog = () => {
           text="remove"
         />
       )}
+      <Header text={'Comments'} level={'h3'} />
+      {renderComments()}
     </>
   )
 }
