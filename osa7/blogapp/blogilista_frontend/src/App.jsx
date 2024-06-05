@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Routes, Route } from 'react-router-dom'
+import { Container } from '@mui/material'
 
 import { initializeBlogs } from './reducers/blogReducer'
 import { initializeUser } from './reducers/userReducer'
@@ -55,11 +56,13 @@ const App = () => {
   }
 
   return (
-    <div>
-      {renderMainHeader()}
-      <Notification />
-      {renderContent()}
-    </div>
+    <Container>
+      <div>
+        {renderMainHeader()}
+        <Notification />
+        {renderContent()}
+      </div>
+    </Container>
   )
 }
 
