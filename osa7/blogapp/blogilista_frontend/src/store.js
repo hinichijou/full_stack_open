@@ -5,8 +5,9 @@ import userReducer, { clearUser } from './reducers/userReducer'
 import notificationReducer from './reducers/notificationReducer'
 import blogReducer, {
   appendBlog,
-  like,
+  updateBlog,
   removeBlog,
+  addComment,
 } from './reducers/blogReducer'
 import blogFormReducer from './reducers/blogFormReducer'
 import inProgressReducer from './reducers/inProgressReducer'
@@ -26,7 +27,7 @@ listenerMiddleware.startListening({
 })
 
 listenerMiddleware.startListening({
-  actionCreator: like,
+  actionCreator: updateBlog,
   effect: async (action, listenerApi) =>
     listenerApi.dispatch(
       setSuccessNotification(
@@ -49,6 +50,16 @@ listenerMiddleware.startListening({
   actionCreator: clearUser,
   effect: async (action, listenerApi) =>
     listenerApi.dispatch(setSuccessNotification('logout successful')),
+})
+
+listenerMiddleware.startListening({
+  actionCreator: addComment,
+  effect: async (action, listenerApi) =>
+    listenerApi.dispatch(
+      setSuccessNotification(
+        `Successfully added comment: ${action.payload.comment} `,
+      ),
+    ),
 })
 
 const store = configureStore({

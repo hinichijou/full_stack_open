@@ -4,6 +4,7 @@ const initialState = {
   addBlogInProgress: false,
   likeInProgress: false,
   removeInProgress: false,
+  commentInProgress: false,
 }
 
 const inProgressSlice = createSlice({
@@ -19,6 +20,9 @@ const inProgressSlice = createSlice({
     setRemoveBlogInProgress(state, action) {
       state.removeInProgress = action.payload
     },
+    setCommentBlogInProgress(state, action) {
+      state.commentInProgress = action.payload
+    },
   },
 })
 
@@ -26,6 +30,7 @@ export const {
   setAddBlogInProgress,
   setLikeBlogInProgress,
   setRemoveBlogInProgress,
+  setCommentBlogInProgress,
 } = inProgressSlice.actions
 
 export default inProgressSlice.reducer

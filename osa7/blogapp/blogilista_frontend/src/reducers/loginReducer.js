@@ -33,9 +33,8 @@ export const setLoginField = (name, content) => {
   }
 }
 
-export const login = (event) => {
+export const login = () => {
   return async (dispatch, getState) => {
-    event.preventDefault()
     const state = getState().login
     console.log(`Logging in with user: ${state.username}`)
     try {

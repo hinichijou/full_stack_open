@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import Header from './Header'
 import TextWithButton from './TextWithButton'
 import Button from './Button'
-import { likeBlog, deleteBlog } from '../reducers/blogReducer'
+import { likeBlog, deleteBlog, commentBlog } from '../reducers/blogReducer'
 
 const Blog = () => {
   const dispatch = useDispatch()
@@ -21,15 +21,21 @@ const Blog = () => {
 
   if (!blog) return null
 
+  const sendComment = (event) => {
+    event.preventDefault()
+    dispatch(commentBlog(blog.id, event.target.comment.value))
+    event.target.comment.value = ''
+  }
+
   const renderComments = () => {
     if (!blog.comments) return null
 
     const commentElements = []
 
-    for (const comment of blog.comments) {
+    for (let i = 0; i < blog.comments.length; i++) {
       commentElements.push(
-        <ul key={blog.id}>
-          <li key={blog.id}>{comment}</li>
+        <ul key={i} style={{ flex: 1, height: 10 }}>
+          <li key={i}>{blog.comments[i]}</li>
         </ul>,
       )
     }
@@ -37,7 +43,7 @@ const Blog = () => {
     const renderElements = () => {
       if (commentElements.length > 0) return commentElements
 
-      return <span>No comments for this blog. How about posting one now?</span>
+      return <p>No comments for this blog. How about posting one now?</p>
     }
 
     return <>{renderElements()}</>
@@ -68,6 +74,10 @@ const Blog = () => {
         />
       )}
       <Header text={'Comments'} level={'h3'} />
+      <form onSubmit={(event) => sendComment(event)}>
+        <input name="comment" />
+        <Button type="submit" text={'add comment'} />
+      </form>
       {renderComments()}
     </>
   )

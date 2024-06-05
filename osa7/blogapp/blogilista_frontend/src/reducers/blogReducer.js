@@ -4,6 +4,7 @@ import blogService from '../services/blogs'
 import {
   setLikeBlogInProgress,
   setRemoveBlogInProgress,
+  setCommentBlogInProgress,
 } from '../reducers/inProgressReducer'
 import { setErrorNotification } from '../hooks'
 
@@ -16,7 +17,7 @@ const blogSlice = createSlice({
   name: 'blog',
   initialState: [],
   reducers: {
-    like(state, action) {
+    updateBlog(state, action) {
       const newBlogs = state.map((blog) =>
         blog.id !== action.payload.id ? blog : action.payload,
       )
@@ -31,10 +32,18 @@ const blogSlice = createSlice({
     setBlogs(state, action) {
       return setBlogsWithSort(action.payload)
     },
+    addComment(state, action) {
+      state.map((blog) =>
+        blog.id !== action.payload.id
+          ? blog
+          : blog.comments.push(action.payload.comment),
+      )
+    },
   },
 })
 
-export const { like, appendBlog, removeBlog, setBlogs } = blogSlice.actions
+export const { updateBlog, appendBlog, removeBlog, setBlogs, addComment } =
+  blogSlice.actions
 
 export const initializeBlogs = () => {
   return async (dispatch) => {
@@ -106,13 +115,38 @@ export const likeBlog = (blogToChange) => {
 
     try {
       const likedBlog = await blogService.modify(changedBlog)
-      dispatch(like(likedBlog))
+      dispatch(updateBlog(likedBlog))
     } catch (error) {
       console.log(error.message)
       dispatch(setErrorNotification(error.message))
     }
 
     dispatch(setLikeBlogInProgress(false))
+    clearTimeout(timeoutId)
+  }
+}
+
+export const commentBlog = (blogId, comment) => {
+  return async (dispatch, getState) => {
+    if (getState().inProgress.commentInProgress) return
+
+    dispatch(setCommentBlogInProgress(true))
+
+    const timeoutId = setTimeout(() => {
+      dispatch(setCommentBlogInProgress(false))
+    }, 5000)
+
+    try {
+      await blogService.commentBlog(blogId, comment)
+      dispatch(addComment({ id: blogId, comment }))
+    } catch (error) {
+      const errorMessage = error.response.data.error
+        ? error.response.data.error
+        : error.message
+      dispatch(setErrorNotification(errorMessage))
+    }
+
+    dispatch(setCommentBlogInProgress(false))
     clearTimeout(timeoutId)
   }
 }
