@@ -1,10 +1,10 @@
 import { useDispatch } from 'react-redux'
+import { Button } from '@mui/material'
 
 import { sendBlogForm } from '../reducers/blogFormReducer'
 import { useBlogField } from '../hooks'
 import Header from './Header'
 import Input from './Input'
-import Button from './Button'
 
 const BlogForm = () => {
   const dispatch = useDispatch()
@@ -23,7 +23,9 @@ const BlogForm = () => {
         <Input {...author} />
         <Input {...url} />
         <p> </p>
-        <Button type="submit" text={submitButtonText} />
+        <Button variant="contained" color="primary" type="submit">
+          {submitButtonText}
+        </Button>
       </form>
     </>
   )

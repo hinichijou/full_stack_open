@@ -1,10 +1,11 @@
 import { useSelector, useDispatch } from 'react-redux'
 import { useLocation } from 'react-router'
 import { useNavigate } from 'react-router-dom'
+import { TextField, Button } from '@mui/material'
+import { List, ListItem, Box } from '@mui/material'
 
 import Header from './Header'
 import TextWithButton from './TextWithButton'
-import Button from './Button'
 import { likeBlog, deleteBlog, commentBlog } from '../reducers/blogReducer'
 
 const Blog = () => {
@@ -34,9 +35,9 @@ const Blog = () => {
 
     for (let i = 0; i < blog.comments.length; i++) {
       commentElements.push(
-        <ul key={i} style={{ flex: 1, height: 10 }}>
-          <li key={i}>{blog.comments[i]}</li>
-        </ul>,
+        <ListItem sx={{ display: 'list-item', height: 30 }} key={i}>
+          {blog.comments[i]}
+        </ListItem>,
       )
     }
 
@@ -52,17 +53,39 @@ const Blog = () => {
   return (
     <>
       <Header text={blog.title} level={'h2'} />
-      <div>
-        <a href={blog.url}>{blog.url}</a>
-      </div>
-      <TextWithButton
-        tag={'div'}
-        text={`likes ${blog.likes}`}
-        buttonType={'button'}
-        buttonText={'like'}
-        handleClick={() => dispatch(likeBlog(blog))}
-      />
-      <div>added by {blog.user.name}</div>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          flexDirection: 'column',
+          p: 1,
+          m: 1,
+          borderRadius: 1,
+          gap: 2,
+        }}
+      >
+        <div>
+          <a href={blog.url}>{blog.url}</a>
+        </div>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            width: 200,
+            gap: 4,
+            flexDirection: 'row',
+          }}
+        >
+          <TextWithButton
+            tag={'div'}
+            text={`likes ${blog.likes}`}
+            buttonType={'button'}
+            buttonText={'like'}
+            handleClick={() => dispatch(likeBlog(blog))}
+          />
+        </Box>
+        <div>added by {blog.user.name}</div>
+      </Box>
       {username === blog.user.username && (
         <Button
           type="button"
@@ -75,10 +98,26 @@ const Blog = () => {
       )}
       <Header text={'Comments'} level={'h3'} />
       <form onSubmit={(event) => sendComment(event)}>
-        <input name="comment" />
-        <Button type="submit" text={'add comment'} />
+        <TextField
+          size="small"
+          name="comment"
+          label="comment"
+          style={{ marginRight: 10 }}
+        />
+        <Button variant="contained" color="primary" type="submit">
+          add comment
+        </Button>
       </form>
-      {renderComments()}
+
+      <List
+        key={blog.id}
+        sx={{
+          listStyleType: 'disc',
+          ml: 2,
+        }}
+      >
+        {renderComments()}
+      </List>
     </>
   )
 }

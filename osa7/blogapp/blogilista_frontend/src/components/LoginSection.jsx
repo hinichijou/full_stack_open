@@ -1,5 +1,6 @@
 import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
+import { Button } from '@mui/material'
 
 import Input from './Input'
 import { login } from '../reducers/loginReducer'
@@ -24,7 +25,9 @@ const LoginSection = () => {
       <form onSubmit={(event) => doLogin(event)}>
         <Input {...username} />
         <Input {...password} />
-        <button type="submit">login</button>
+        <Button variant="contained" color="primary" type="submit">
+          login
+        </Button>
       </form>
     </div>
   )

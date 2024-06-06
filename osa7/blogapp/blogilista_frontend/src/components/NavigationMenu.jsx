@@ -1,17 +1,15 @@
 import { Link } from 'react-router-dom'
+import { Button } from '@mui/material'
 
 const NavigationMenu = () => {
-  const padding = {
-    paddingRight: 5,
-  }
   return (
     <>
-      <Link style={padding} to="/">
+      <Button color="inherit" component={Link} to="/">
         blogs
-      </Link>
-      <Link style={padding} to="/users">
+      </Button>
+      <Button color="inherit" component={Link} to="/users">
         users
-      </Link>
+      </Button>
     </>
   )
 }

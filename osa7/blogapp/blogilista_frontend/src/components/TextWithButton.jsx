@@ -1,4 +1,4 @@
-import Button from './Button'
+import { Button } from '@mui/material'
 import PropTypes from 'prop-types'
 
 const TextWithButton = ({ tag, text, buttonType, buttonText, handleClick }) => {
@@ -6,7 +6,15 @@ const TextWithButton = ({ tag, text, buttonType, buttonText, handleClick }) => {
   return (
     <>
       <Tag style={{ display: 'inline-block', paddingRight: '1%' }}>{text}</Tag>
-      <Button type={buttonType} onClick={handleClick} text={buttonText} />
+      <Button
+        variant="contained"
+        color="primary"
+        type={buttonType}
+        onClick={handleClick}
+        style={{ marginTop: 5, marginBottom: 5 }}
+      >
+        {buttonText}
+      </Button>
     </>
   )
 }

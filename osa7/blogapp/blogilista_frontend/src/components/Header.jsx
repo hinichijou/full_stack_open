@@ -1,8 +1,12 @@
 import PropTypes from 'prop-types'
+import { Typography } from '@mui/material'
 
 const Header = ({ text, level }) => {
-  const Level = level
-  return <Level>{text}</Level>
+  return (
+    <Typography variant={level} style={{ marginTop: 10, marginBottom: 10 }}>
+      {text}
+    </Typography>
+  )
 }
 
 Header.propTypes = {

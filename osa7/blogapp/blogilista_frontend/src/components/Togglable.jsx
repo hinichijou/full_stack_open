@@ -1,3 +1,5 @@
+import { Button } from '@mui/material'
+
 import PropTypes from 'prop-types'
 
 const Togglable = (props) => {
@@ -11,11 +13,20 @@ const Togglable = (props) => {
   return (
     <div>
       <div style={hideWhenVisible}>
-        <button onClick={toggleVisibility}>{props.buttonLabel}</button>
+        <Button variant="contained" color="primary" onClick={toggleVisibility}>
+          {props.buttonLabel}
+        </Button>
       </div>
       <div style={showWhenVisible}>
         {props.children}
-        <button onClick={toggleVisibility}>cancel</button>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={toggleVisibility}
+          style={{ marginTop: 5, marginBottom: 5 }}
+        >
+          cancel
+        </Button>
       </div>
     </div>
   )

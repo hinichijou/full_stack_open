@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router'
 import { Link } from 'react-router-dom'
+import { List, ListItem } from '@mui/material'
 
 import Header from './Header'
 
@@ -15,13 +16,11 @@ const User = () => {
 
   for (const blog of userBlogs[1]) {
     blogElements.push(
-      <ul key={blog.id}>
-        <li key={blog.id}>
-          <Link to={`/blogs/${blog.id}`} state={{ selectedBlog: blog }}>
-            {blog.title}
-          </Link>
-        </li>
-      </ul>,
+      <ListItem sx={{ display: 'list-item', height: 30 }} key={blog.id}>
+        <Link to={`/blogs/${blog.id}`} state={{ selectedBlog: blog }}>
+          {blog.title}
+        </Link>
+      </ListItem>,
     )
   }
 
@@ -29,7 +28,16 @@ const User = () => {
     <>
       <Header text={userBlogs[0]} level={'h2'} />
       <Header text={'Added blogs'} level={'h3'} />
-      {blogElements}
+      <List
+        key={userBlogs[0]}
+        sx={{
+          listStyleType: 'disc',
+          ml: 2,
+        }}
+      >
+        {blogElements}
+      </List>
+      ,
     </>
   )
 }

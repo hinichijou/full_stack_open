@@ -1,18 +1,17 @@
+import { AppBar, Toolbar } from '@mui/material'
+
 import LoggedinSection from '../components/LoggedinSection'
 import NavigationMenu from '../components/NavigationMenu'
 
 const TopBar = () => {
-  const topBarStyle = {
-    background: '#e0dfdc',
-    paddingTop: 5,
-    paddingLeft: 5,
-    paddingBottom: 5,
-  }
   return (
-    <div style={topBarStyle}>
-      <NavigationMenu />
-      <LoggedinSection />
-    </div>
+    <AppBar position="static">
+      <Toolbar>
+        <NavigationMenu />
+        <span style={{ flex: 1 }}></span>
+        <LoggedinSection />
+      </Toolbar>
+    </AppBar>
   )
 }
 

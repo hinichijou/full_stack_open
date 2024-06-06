@@ -1,4 +1,5 @@
 import { useSelector, useDispatch } from 'react-redux'
+import { Table, TableBody, TableContainer, Paper } from '@mui/material'
 
 import Header from './Header'
 import BlogForm from './BlogForm'
@@ -15,7 +16,11 @@ const BlogsSection = () => {
   return (
     <>
       <Header text={'List of blogs'} level={'h2'} />
-      {blogElements}
+      <TableContainer component={Paper}>
+        <Table>
+          <TableBody>{blogElements}</TableBody>
+        </Table>
+      </TableContainer>
     </>
   )
 }

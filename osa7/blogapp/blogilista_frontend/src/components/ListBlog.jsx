@@ -1,20 +1,16 @@
 import { Link } from 'react-router-dom'
+import { TableCell, TableRow } from '@mui/material'
 
 const ListBlog = ({ blog }) => {
-  const blogStyle = {
-    paddingTop: 10,
-    paddingLeft: 2,
-    border: 'solid',
-    borderWidth: 1,
-    marginBottom: 5,
-  }
-
   return (
-    <div style={blogStyle}>
-      <Link to={`/blogs/${blog.id}`} state={{ selectedBlog: blog }}>
-        {blog.title} {blog.author}
-      </Link>
-    </div>
+    <TableRow key={blog.id}>
+      <TableCell>
+        <Link to={`/blogs/${blog.id}`} state={{ selectedBlog: blog }}>
+          {blog.title}
+        </Link>
+      </TableCell>
+      <TableCell>{blog.author}</TableCell>
+    </TableRow>
   )
 }
 

@@ -1,4 +1,13 @@
 import { useSelector } from 'react-redux'
+import {
+  Table,
+  TableBody,
+  TableContainer,
+  Paper,
+  TableRow,
+  TableHead,
+  TableCell,
+} from '@mui/material'
 
 import Header from './Header'
 import ListUser from './ListUser'
@@ -19,15 +28,17 @@ const UsersSection = () => {
   return (
     <>
       <Header text={'Users'} level={'h2'} />
-      <table>
-        <tbody>
-          <tr>
-            <td>&nbsp;</td>
-            <th scope="col">blogs created</th>
-          </tr>
-          {userElements}
-        </tbody>
-      </table>
+      <TableContainer component={Paper}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>&nbsp;</TableCell>
+              <TableCell scope="col">blogs created</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>{userElements}</TableBody>
+        </Table>
+      </TableContainer>
     </>
   )
 }

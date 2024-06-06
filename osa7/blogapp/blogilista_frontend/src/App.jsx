@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Routes, Route } from 'react-router-dom'
 import { Container } from '@mui/material'
+import { createTheme, ThemeProvider } from '@mui/material/styles'
+import CssBaseline from '@mui/material/CssBaseline'
 
 import { initializeBlogs } from './reducers/blogReducer'
 import { initializeUser } from './reducers/userReducer'
@@ -13,6 +15,16 @@ import UsersSection from './components/UsersSection'
 import TopBar from './components/TopBar'
 import User from './components/User'
 import Blog from './components/Blog'
+
+const theme = createTheme({
+  typography: {
+    h1: { fontSize: 60 },
+    h2: { fontSize: 48 },
+    h3: { fontSize: 34 },
+    h4: { fontSize: 24 },
+    h5: { fontSize: 20 },
+  },
+})
 
 const App = () => {
   const dispatch = useDispatch()
@@ -57,11 +69,14 @@ const App = () => {
 
   return (
     <Container>
-      <div>
-        {renderMainHeader()}
-        <Notification />
-        {renderContent()}
-      </div>
+      <CssBaseline />
+      <ThemeProvider theme={theme}>
+        <div>
+          {renderMainHeader()}
+          <Notification />
+          {renderContent()}
+        </div>
+      </ThemeProvider>
     </Container>
   )
 }
