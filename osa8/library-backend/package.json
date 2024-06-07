@@ -1,0 +1,28 @@
+{
+  "name": "library-backend",
+  "version": "0.0.1",
+  "description": "osa8 library backend",
+  "main": "library-backend.js",
+  "scripts": {
+    "start": "node library-backend.js",
+    "dev": "nodemon library-backend.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hinichijou/full_stack_open.git"
+  },
+  "author": "Santeri Hienonen",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/hinichijou/full_stack_open/issues"
+  },
+  "homepage": "https://github.com/hinichijou/full_stack_open#readme",
+  "dependencies": {
+    "@apollo/server": "^4.10.4",
+    "graphql": "^16.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.3"
+  }
+}
