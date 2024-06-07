@@ -116,7 +116,7 @@ const typeDefs = `
   type Query {
     bookCount: Int!
     authorCount: Int!
-    allBooks(author: String): [Book!]!
+    allBooks(author: String, genre: String): [Book!]!
     allAuthors: [Author!]!
   }
 `
@@ -136,9 +136,16 @@ const resolvers = {
     bookCount: () => books.length,
     authorCount: () => authors.length,
     allBooks: (root, args) => {
-      if (!args.author) return books
+      let returnVal = books
 
-      return books.filter((b) => b.author === args.author)
+      if (args.author || args.genre)
+        returnVal = returnVal.filter(
+          (b) =>
+            (!args.author || b.author === args.author) &&
+            (!args.genre || b.genres.includes(args.genre))
+        )
+
+      return returnVal
     },
     allAuthors: () => authors,
   },
