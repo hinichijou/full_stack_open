@@ -42,3 +42,12 @@ export const ADD_BOOK = gql`
     }
   }
 `
+
+export const EDIT_DATE_OF_BIRTH = gql`
+  mutation editDateOfBirth($name: String!, $setBornTo: Int!) {
+    editAuthor(name: $name, setBornTo: $setBornTo) {
+      name
+      born
+    }
+  }
+`

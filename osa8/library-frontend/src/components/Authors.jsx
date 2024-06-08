@@ -4,6 +4,7 @@ import { useQuery } from '@apollo/client'
 import { ALL_AUTHORS } from '../queries'
 import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
+import AuthorBirth from './AuthorBirth'
 
 const Authors = ({ show, setError }) => {
   const result = useQuery(ALL_AUTHORS, {
@@ -37,6 +38,7 @@ const Authors = ({ show, setError }) => {
           ))}
         </tbody>
       </table>
+      <AuthorBirth setError={setError} />
     </div>
   )
 }

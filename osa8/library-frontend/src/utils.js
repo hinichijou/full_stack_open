@@ -5,6 +5,8 @@ export const onError = (error, setError) => {
   setError(messages)
 }
 
-export const onCompleted = (data, setError) => {
-  if (!data) setError(`data not found`)
+export const onCompleted = (data, setError, message = 'data not found') => {
+  if (!data) setError(message)
 }
+
+export const checkIfStringEmpty = (string) => !string || string.length === 0
