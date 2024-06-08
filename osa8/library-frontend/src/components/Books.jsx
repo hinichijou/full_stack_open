@@ -1,9 +1,22 @@
-const Books = (props) => {
-  if (!props.show) {
-    return null
-  }
+import PropTypes from 'prop-types'
+import { useQuery } from '@apollo/client'
 
-  const books = []
+import { ALL_BOOKS } from '../queries'
+import { onError, onCompleted } from '../utils'
+import Loading from './Loading'
+
+const Books = ({ show, setError }) => {
+  const result = useQuery(ALL_BOOKS, {
+    onError: (error) => onError(error, setError),
+    onCompleted: () => onCompleted(result.data.allBooks, setError),
+    skip: !show,
+  })
+
+  if (result.loading) return <Loading />
+
+  if (!show || !result.data || !result.data.allBooks) return null
+
+  const books = result.data.allBooks
 
   return (
     <div>
@@ -27,6 +40,11 @@ const Books = (props) => {
       </table>
     </div>
   )
+}
+
+Books.propTypes = {
+  show: PropTypes.bool.isRequired,
+  setError: PropTypes.func.isRequired,
 }
 
 export default Books

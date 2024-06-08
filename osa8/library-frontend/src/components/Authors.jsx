@@ -8,7 +8,7 @@ import Loading from './Loading'
 const Authors = ({ show, setError }) => {
   const result = useQuery(ALL_AUTHORS, {
     onError: (error) => onError(error, setError),
-    onCompleted: () => onCompleted(!result.data.allAuthors),
+    onCompleted: () => onCompleted(result.data.allAuthors, setError),
     skip: !show,
   })
 

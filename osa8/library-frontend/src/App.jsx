@@ -28,7 +28,7 @@ const App = () => {
 
       <Authors show={page === 'authors'} setError={notify} />
 
-      <Books show={page === 'books'} />
+      <Books show={page === 'books'} setError={notify} />
 
       <NewBook show={page === 'add'} />
     </div>
