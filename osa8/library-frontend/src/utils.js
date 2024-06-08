@@ -1,7 +1,7 @@
 export const onError = (error, setError) => {
-  const messages = error.message.concat(
-    error.graphQLErrors.map((e) => e.message).join('\n')
-  )
+  const messages = error.message
+  if (error.graphQLErrors)
+    messages.concat(error.graphQLErrors.map((e) => e.message).join('\n'))
   setError(messages)
 }
 
