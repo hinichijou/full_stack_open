@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { useMutation } from '@apollo/client'
+import Select from 'react-select'
 
 import { ALL_AUTHORS, EDIT_DATE_OF_BIRTH } from '../queries'
 import { onError, onCompleted, checkIfStringEmpty } from '../utils'
 import Loading from './Loading'
 
-const AuthorBirth = ({ setError }) => {
+const AuthorBirth = ({ setError, authors }) => {
   const [name, setName] = useState('')
   const [born, setBorn] = useState('')
   const [updateDOB, result] = useMutation(EDIT_DATE_OF_BIRTH, {
@@ -37,10 +38,11 @@ const AuthorBirth = ({ setError }) => {
   return (
     <>
       <h3>Set birthyear</h3>
-      <div>
-        name
-        <input value={name} onChange={({ target }) => setName(target.value)} />
-      </div>
+      <Select
+        defaultValue={name}
+        onChange={(c) => setName(c.value)}
+        options={authors.map((a) => ({ value: a.name, label: a.name }))}
+      />
       <div>
         born
         <input
@@ -58,6 +60,7 @@ const AuthorBirth = ({ setError }) => {
 
 AuthorBirth.propTypes = {
   setError: PropTypes.func.isRequired,
+  authors: PropTypes.array.isRequired,
 }
 
 export default AuthorBirth

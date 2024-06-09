@@ -38,7 +38,7 @@ const Authors = ({ show, setError }) => {
           ))}
         </tbody>
       </table>
-      <AuthorBirth setError={setError} />
+      <AuthorBirth setError={setError} authors={authors} />
     </div>
   )
 }
