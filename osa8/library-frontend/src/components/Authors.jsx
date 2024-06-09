@@ -6,7 +6,7 @@ import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
 import AuthorBirth from './AuthorBirth'
 
-const Authors = ({ show, setError }) => {
+const Authors = ({ show, setError, token }) => {
   const result = useQuery(ALL_AUTHORS, {
     onError: (error) => onError(error, setError),
     onCompleted: () => onCompleted(result.data.allAuthors, setError),
@@ -38,7 +38,7 @@ const Authors = ({ show, setError }) => {
           ))}
         </tbody>
       </table>
-      <AuthorBirth setError={setError} authors={authors} />
+      {token ? <AuthorBirth setError={setError} authors={authors} /> : null}
     </div>
   )
 }
@@ -46,6 +46,7 @@ const Authors = ({ show, setError }) => {
 Authors.propTypes = {
   show: PropTypes.bool.isRequired,
   setError: PropTypes.func.isRequired,
+  token: PropTypes.string,
 }
 
 export default Authors

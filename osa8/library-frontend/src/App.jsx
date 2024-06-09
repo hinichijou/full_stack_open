@@ -4,9 +4,12 @@ import Authors from './components/Authors'
 import Books from './components/Books'
 import NewBook from './components/NewBook'
 import Notify from './components/Notify'
+import LoginForm from './components/LoginForm'
+import LogoutButton from './components/LogoutButton'
 
 const App = () => {
   const [page, setPage] = useState('authors')
+  const [token, setToken] = useState(null)
   const [errorMessage, setErrorMessage] = useState(null)
 
   const notify = (message) => {
@@ -21,16 +24,26 @@ const App = () => {
       <div>
         <button onClick={() => setPage('authors')}>authors</button>
         <button onClick={() => setPage('books')}>books</button>
-        <button onClick={() => setPage('add')}>add book</button>
+        <button onClick={token ? () => setPage('add') : () => setPage('login')}>
+          {token ? 'add book' : 'login'}
+        </button>
+        {token ? <LogoutButton setToken={setToken} setPage={setPage} /> : null}
       </div>
 
       <Notify errorMessage={errorMessage} />
 
-      <Authors show={page === 'authors'} setError={notify} />
+      <Authors show={page === 'authors'} setError={notify} token={token} />
 
       <Books show={page === 'books'} setError={notify} />
 
-      <NewBook show={page === 'add'} setError={notify} />
+      <NewBook show={page === 'add'} setError={notify} setPage={setPage} />
+
+      <LoginForm
+        show={page === 'login'}
+        setError={notify}
+        setToken={setToken}
+        setPage={setPage}
+      />
     </div>
   )
 }

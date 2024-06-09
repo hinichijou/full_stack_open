@@ -6,7 +6,7 @@ import { ADD_BOOK, ALL_AUTHORS, ALL_BOOKS } from '../queries'
 import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
 
-const NewBook = ({ show, setError }) => {
+const NewBook = ({ show, setError, setPage }) => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [published, setPublished] = useState('')
@@ -34,6 +34,7 @@ const NewBook = ({ show, setError }) => {
     setAuthor('')
     setGenres([])
     setGenre('')
+    setPage('books')
   }
 
   const addGenre = () => {
@@ -85,6 +86,7 @@ const NewBook = ({ show, setError }) => {
 NewBook.propTypes = {
   show: PropTypes.bool.isRequired,
   setError: PropTypes.func.isRequired,
+  setPage: PropTypes.func.isRequired,
 }
 
 export default NewBook
