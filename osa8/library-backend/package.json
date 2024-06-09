@@ -20,7 +20,11 @@
   "homepage": "https://github.com/hinichijou/full_stack_open#readme",
   "dependencies": {
     "@apollo/server": "^4.10.4",
-    "graphql": "^16.8.1"
+    "dotenv": "^16.4.5",
+    "graphql": "^16.8.1",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.4.1",
+    "mongoose-unique-validator": "^5.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.3"
