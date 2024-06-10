@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import PropTypes from 'prop-types'
-import { useQuery } from '@apollo/client'
+import { useQuery, useApolloClient } from '@apollo/client'
 import Select from 'react-select'
 
-import { ALL_BOOKS } from '../queries'
+import { ALL_BOOKS, BOOKS_OF_GENRE } from '../queries'
 import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
 
 const Books = ({ show, setError }) => {
+  const client = useApolloClient()
   const [selectedGenre, setGenre] = useState([])
-  const result = useQuery(ALL_BOOKS, {
+  const useGenreQuery = selectedGenre.length > 0
+  const result = useQuery(useGenreQuery ? BOOKS_OF_GENRE : ALL_BOOKS, {
     onError: (error) => onError(error, setError),
+    variables: useGenreQuery ? { genres: selectedGenre } : null,
     onCompleted: () => onCompleted(result.data.allBooks, setError),
     skip: !show,
   })
@@ -23,7 +26,12 @@ const Books = ({ show, setError }) => {
 
   const getGenres = () => {
     let genres = []
-    books.forEach((book) => genres.push(...book.genres))
+    // Fetch the genre selection from cache if querying for books in a genre. Possibly not the greatest solution but should work for this purpose.
+    // Own query for genres only would probably make sense but if the client fetches all the book data anyway it is kind of pointless in this application.
+    const allBooks = useGenreQuery
+      ? client.readQuery({ query: ALL_BOOKS }).allBooks
+      : books
+    allBooks.forEach((book) => genres.push(...book.genres))
     return [...new Set(genres)].map((g) => ({ value: g, label: g }))
   }
 
@@ -37,11 +45,6 @@ const Books = ({ show, setError }) => {
     return <h3>in genres {selectedGenre.join(', ')}</h3>
   }
 
-  const selectedBooks =
-    selectedGenre.length === 0
-      ? books
-      : books.filter((b) => b.genres.some((g) => selectedGenre.includes(g)))
-
   return (
     <div>
       <h2>books</h2>
@@ -53,7 +56,7 @@ const Books = ({ show, setError }) => {
             <th>author</th>
             <th>published</th>
           </tr>
-          {selectedBooks.map((b) => (
+          {books.map((b) => (
             <tr key={b.title}>
               <td>{b.title}</td>
               <td>{b.author.name}</td>
@@ -64,8 +67,12 @@ const Books = ({ show, setError }) => {
       </table>
 
       <Select
+        defaultValue={selectedGenre.map((g) => ({ value: g, label: g }))}
         placeholder="Choose a genre"
-        onChange={(g) => setGenre(g.map((g) => g.value))}
+        onChange={(g) => {
+          console.log(g)
+          setGenre(g.map((g) => g.value))
+        }}
         isMulti
         name="genres"
         options={genreOptions}

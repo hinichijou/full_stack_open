@@ -25,6 +25,20 @@ export const ALL_BOOKS = gql`
   }
 `
 
+export const BOOKS_OF_GENRE = gql`
+  query allBooksOfGenre($genres: [String]) {
+    allBooks(genres: $genres) {
+      title
+      published
+      author {
+        name
+      }
+      genres
+      id
+    }
+  }
+`
+
 export const ME = gql`
   query {
     me {

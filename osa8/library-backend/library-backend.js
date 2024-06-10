@@ -149,7 +149,7 @@ const typeDefs = `
   type Query {
     bookCount: Int!
     authorCount: Int!
-    allBooks(author: String, genre: String): [Book!]!
+    allBooks(author: String, genres: [String]): [Book!]!
     allAuthors: [Author!]!
     me: User
   }
@@ -199,7 +199,7 @@ const resolvers = {
 
       if (args.author) filter = { ...filter, author: args.author }
 
-      if (args.genre) filter = { ...filter, genres: args.genre }
+      if (args.genres) filter = { ...filter, genres: { $in: args.genres } }
 
       return await Book.find(filter).populate('author')
     },
