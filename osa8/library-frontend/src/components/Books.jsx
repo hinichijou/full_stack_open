@@ -3,22 +3,24 @@ import PropTypes from 'prop-types'
 import { useQuery, useApolloClient } from '@apollo/client'
 import Select from 'react-select'
 
-import { ALL_BOOKS, BOOKS_OF_GENRE } from '../queries'
+import { ALL_BOOKS } from '../queries'
 import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
 
 const Books = ({ show, setError }) => {
   const client = useApolloClient()
+
   const [selectedGenre, setGenre] = useState([])
   const useGenreQuery = selectedGenre.length > 0
-  const result = useQuery(useGenreQuery ? BOOKS_OF_GENRE : ALL_BOOKS, {
+  const result = useQuery(ALL_BOOKS, {
     onError: (error) => onError(error, setError),
     variables: useGenreQuery ? { genres: selectedGenre } : null,
     onCompleted: () => onCompleted(result.data.allBooks, setError),
     skip: !show,
     //8.22: I think we basically always have to fetch in this case if we want to be up to date with server with other possible clients. It wasn't really specified how this should be done
     //If it was enough that it updates based on local client changes it probably would have worked already because of refetchqueries, or could just update the cache with the new added book
-    fetchPolicy: 'network-only',
+    //After 8.24 not needed, updated based on the subscription
+    //fetchPolicy: 'network-only',
   })
 
   if (result.loading) return <Loading />
@@ -72,10 +74,7 @@ const Books = ({ show, setError }) => {
       <Select
         defaultValue={selectedGenre.map((g) => ({ value: g, label: g }))}
         placeholder="Choose a genre"
-        onChange={(g) => {
-          console.log(g)
-          setGenre(g.map((g) => g.value))
-        }}
+        onChange={(g) => setGenre(g.map((g) => g.value))}
         isMulti
         name="genres"
         options={genreOptions}

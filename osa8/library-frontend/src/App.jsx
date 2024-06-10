@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSubscription } from '@apollo/client'
 
 import Authors from './components/Authors'
 import Books from './components/Books'
@@ -7,6 +8,8 @@ import Notify from './components/Notify'
 import LoginForm from './components/LoginForm'
 import LogoutButton from './components/LogoutButton'
 import Recommend from './components/RecommendSection'
+import { ALL_BOOKS, BOOK_ADDED } from './queries'
+import { updateCache } from './utils'
 
 const App = () => {
   const [page, setPage] = useState('authors')
@@ -19,6 +22,22 @@ const App = () => {
       setErrorMessage(null)
     }, 10000)
   }
+
+  useSubscription(BOOK_ADDED, {
+    onData: ({ data, client }) => {
+      const addedBook = data.data.bookAdded
+      notify(`${addedBook.title} added`)
+      window.alert(`${addedBook.title} added`)
+      updateCache(
+        client.cache,
+        { query: ALL_BOOKS },
+        'allBooks',
+        'id',
+        addedBook,
+        (a) => a.some((a) => addedBook.genres.includes(a))
+      )
+    },
+  })
 
   return (
     <div>

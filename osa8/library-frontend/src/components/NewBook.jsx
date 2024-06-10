@@ -2,7 +2,7 @@ import { useState } from 'react'
 import PropTypes from 'prop-types'
 import { useMutation } from '@apollo/client'
 
-import { ADD_BOOK, ALL_AUTHORS, ALL_BOOKS } from '../queries'
+import { ADD_BOOK, ALL_AUTHORS } from '../queries'
 import { onError, onCompleted } from '../utils'
 import Loading from './Loading'
 
@@ -13,7 +13,7 @@ const NewBook = ({ show, setError, setPage }) => {
   const [genre, setGenre] = useState('')
   const [genres, setGenres] = useState([])
   const [addBook, result] = useMutation(ADD_BOOK, {
-    refetchQueries: [{ query: ALL_AUTHORS }, { query: ALL_BOOKS }],
+    refetchQueries: [{ query: ALL_AUTHORS }],
     onError: (error) => onError(error, setError),
     onCompleted: (data) => onCompleted(data.addBook, setError),
   })
