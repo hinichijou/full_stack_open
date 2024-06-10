@@ -23,6 +23,7 @@ const App = () => {
     }, 10000)
   }
 
+  //8.25
   useSubscription(BOOK_ADDED, {
     onData: ({ data, client }) => {
       const addedBook = data.data.bookAdded
