@@ -16,6 +16,9 @@ const Books = ({ show, setError }) => {
     variables: useGenreQuery ? { genres: selectedGenre } : null,
     onCompleted: () => onCompleted(result.data.allBooks, setError),
     skip: !show,
+    //8.22: I think we basically always have to fetch in this case if we want to be up to date with server with other possible clients. It wasn't really specified how this should be done
+    //If it was enough that it updates based on local client changes it probably would have worked already because of refetchqueries, or could just update the cache with the new added book
+    fetchPolicy: 'network-only',
   })
 
   if (result.loading) return <Loading />
