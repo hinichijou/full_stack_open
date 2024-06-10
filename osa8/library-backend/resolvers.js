@@ -8,11 +8,13 @@ const Book = require('./models/book')
 const User = require('./models/user')
 
 const resolvers = {
-  Author: {
-    bookCount: async (author) => {
-      return await Book.collection.countDocuments({ author: author._id })
-    },
-  },
+  // Author: {
+  //   bookCount: async (author) => {
+  //     numBooks = await author.populate('numBooks')
+  //     //console.log(numBooks)
+  //     return numBooks
+  //   },
+  // },
 
   Query: {
     bookCount: async () => Book.collection.countDocuments(),
@@ -24,9 +26,18 @@ const resolvers = {
 
       if (args.genres) filter = { ...filter, genres: { $in: args.genres } }
 
+      //Option for 8.26: Modifying existing db by adding book references for each author
+      // const books = await Book.find(filter).populate('author')
+      // await books.forEach(async function (b) {
+      //   await Author.findOneAndUpdate(
+      //     { _id: b.author },
+      //     { $push: { books: b._id } }
+      //   )
+      // })
+
       return await Book.find(filter).populate('author')
     },
-    allAuthors: async () => Author.find({}),
+    allAuthors: async () => Author.find({}).populate('bookCount'),
     me: (root, args, context) => {
       return context.currentUser
     },
