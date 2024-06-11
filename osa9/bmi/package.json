@@ -7,7 +7,7 @@
     "start": "ts-node index.ts",
     "dev": "ts-node-dev index.ts",
     "calculateBmi": "ts-node bmiCmd.ts",
-    "calculateExercises": "ts-node exerciseCalculator.ts",
+    "calculateExercises": "ts-node exerciseCmd.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint --ext .ts ."
   },

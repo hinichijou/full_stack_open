@@ -1,0 +1,96 @@
+### Should work
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 0, 3, 0, 2.5],
+  "target": 2.5
+}
+
+### Should work
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 4.5, 0, 3, 1, 0, 4],
+  "target": 2
+}
+
+### Should work
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [3, 0, 2, 4.5, 0, 3, 1],
+  "target": 2
+}
+
+### Should work with arbitrary positive number of daily exercises
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 0, 3, 0, 2.5, 1, 0, 2, 4.5, 0, 3, 1, 0, 4, 3, 0, 2, 4.5, 0, 3, 1],
+  "target": 2.5
+}
+
+### Should fail
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "target": 2.5
+}
+
+### Should fail
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "target": 2.5
+}
+
+### Should fail
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, "käpy", 3, 0, 2.5],
+  "target": 2.5
+}
+
+### Should fail
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 0, 3, 0, 2.5],
+  "target": "käpy"
+}
+
+### Should fail, empty daily_exercises array not allowed
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [],
+  "target": 2
+}
+
+### Should fail, negative target not allowed
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 0, 3, 0, 2.5],
+  "target": -2
+}
+
+### Should fail, negative exercise time not allowed
+POST http://localhost:3003/exercises
+Content-Type: application/json
+
+{
+  "daily_exercises": [1, 0, 2, 0, 3, 0, -2.5],
+  "target": 2
+}

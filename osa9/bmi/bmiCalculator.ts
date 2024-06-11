@@ -12,7 +12,9 @@ export interface BmiArguments {
 
 const calculateBmi = ({ heightCm, weightKg }: BmiParameters): string => {
   if (heightCm <= 0 || weightKg <= 0)
-    throw new Error('Please give valid parameters!');
+    throw new Error(
+      'malformatted parameters. Height and weight need to be larger than zero!'
+    );
 
   const heightM = heightCm / 100;
   const bmi = weightKg / heightM ** 2;
@@ -32,9 +34,15 @@ const calculateBmi = ({ heightCm, weightKg }: BmiParameters): string => {
 
 const getBmiParameters = (height: string, weight: string): BmiParameters => {
   const heightCm = tryCastNumber(height);
-  if (heightCm === null) throw new Error('Provide a valid number for height!');
+  if (heightCm === null)
+    throw new Error(
+      'malformatted parameters. Provide a valid number for height!'
+    );
   const weightKg = tryCastNumber(weight);
-  if (weightKg === null) throw new Error('Provide a valid number for weight!');
+  if (weightKg === null)
+    throw new Error(
+      'malformatted parameters. Provide a valid number for weight!'
+    );
 
   return {
     heightCm,
