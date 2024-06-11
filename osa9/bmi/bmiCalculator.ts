@@ -5,6 +5,11 @@ interface BmiParameters {
   weightKg: number;
 }
 
+export interface BmiArguments {
+  height: string;
+  weight: string;
+}
+
 const calculateBmi = ({ heightCm, weightKg }: BmiParameters): string => {
   if (heightCm <= 0 || weightKg <= 0)
     throw new Error('Please give valid parameters!');
@@ -25,13 +30,13 @@ const calculateBmi = ({ heightCm, weightKg }: BmiParameters): string => {
   return 'Obese (Class III)';
 };
 
-const parseArguments = (args: string[]): BmiParameters => {
-  if (args.length < 4) throw new Error('Not enough arguments');
-  if (args.length > 4) throw new Error('Too many arguments');
-
-  const heightCm = tryCastNumber(args[2]);
+const getBmiParameters = (
+  height: string,
+  weight: string
+): BmiParameters => {
+  const heightCm = tryCastNumber(height);
   if (heightCm === null) throw new Error('Provide a valid number for height!');
-  const weightKg = tryCastNumber(args[3]);
+  const weightKg = tryCastNumber(weight);
   if (weightKg === null) throw new Error('Provide a valid number for weight!');
 
   return {
@@ -40,12 +45,6 @@ const parseArguments = (args: string[]): BmiParameters => {
   };
 };
 
-try {
-  console.log(calculateBmi(parseArguments(process.argv)));
-} catch (error: unknown) {
-  let errorMessage = 'Something went wrong: ';
-  if (error instanceof Error) {
-    errorMessage += error.message;
-  }
-  console.log(errorMessage);
-}
+export const getBmi = ({ height, weight }: BmiArguments) => {
+  return calculateBmi(getBmiParameters(height, weight));
+};
