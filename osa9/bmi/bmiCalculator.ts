@@ -30,10 +30,7 @@ const calculateBmi = ({ heightCm, weightKg }: BmiParameters): string => {
   return 'Obese (Class III)';
 };
 
-const getBmiParameters = (
-  height: string,
-  weight: string
-): BmiParameters => {
+const getBmiParameters = (height: string, weight: string): BmiParameters => {
   const heightCm = tryCastNumber(height);
   if (heightCm === null) throw new Error('Provide a valid number for height!');
   const weightKg = tryCastNumber(weight);

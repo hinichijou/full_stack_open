@@ -10,10 +10,7 @@ app.get('/hello', (_req, res) => {
 
 app.get(
   '/bmi',
-  async (
-    request: Request<unknown, unknown, unknown, BmiArguments>,
-    response
-  ) => {
+  (request: Request<unknown, unknown, unknown, BmiArguments>, response) => {
     if (request.query.weight && request.query.height) {
       try {
         const bmi = getBmi(request.query);
