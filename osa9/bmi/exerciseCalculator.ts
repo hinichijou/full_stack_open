@@ -1,3 +1,5 @@
+import { tryCastNumber } from './utils';
+
 const exerciseComment1 = 'You can do better...';
 const exerciseComment2 = 'Not too bad but could be better';
 const exerciseComment3 = 'Excellent!';
@@ -14,6 +16,11 @@ interface ExerciseValues {
   average: number;
 }
 
+interface ExerciseParameters {
+  dailyExerciseHours: number[];
+  targetHours: number;
+}
+
 const evalueExercise = (
   averageExerciseHours: number
 ): { rating: ExerciseRating; ratingDescription: string } => {
@@ -25,12 +32,15 @@ const evalueExercise = (
   return { rating: 3, ratingDescription: exerciseComment3 };
 };
 
-const calculateExercises = (
-  dailyExerciseHours: number[],
-  targetHours: number
-): ExerciseValues => {
-  if (dailyExerciseHours === null || dailyExerciseHours.length != 7)
-    throw new Error('Incorrect arguments!');
+const calculateExercises = ({
+  dailyExerciseHours,
+  targetHours,
+}: ExerciseParameters): ExerciseValues => {
+  if (dailyExerciseHours.length < 1)
+    throw new Error('Incorrect number of exercise hours!');
+  if (targetHours < 0) throw new Error('Incorrect target value!');
+  if (dailyExerciseHours.filter((h) => h < 0).length != 0)
+    throw new Error("Exercise hours can't be negative!");
 
   const periodLength = dailyExerciseHours.length;
   const trainingDays = dailyExerciseHours.filter((h) => h > 0).length;
@@ -49,8 +59,28 @@ const calculateExercises = (
   };
 };
 
+const parseArguments = (args: string[]): ExerciseParameters => {
+  if (args.length < 4) throw new Error('Not enough arguments');
+
+  const targetHours = tryCastNumber(args[2]);
+  if (targetHours === null) throw new Error('Provide a valid target value!');
+
+  const dailyExerciseHours: number[] = [];
+  for (let i = 3; i < args.length; i++) {
+    const dailyHours = tryCastNumber(args[i]);
+    if (dailyHours === null)
+      throw new Error('Make sure all daily exercise hours are valid numbers!');
+    dailyExerciseHours.push(dailyHours);
+  }
+
+  return {
+    dailyExerciseHours,
+    targetHours,
+  };
+};
+
 try {
-  console.log(calculateExercises([3, 0, 2, 4.5, 0, 3, 1], 2));
+  console.log(calculateExercises(parseArguments(process.argv)));
 } catch (error: unknown) {
   let errorMessage = 'Something went wrong: ';
   if (error instanceof Error) {
