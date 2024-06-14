@@ -1,6 +1,8 @@
 import express from 'express';
 const cors = require('cors');
+
 import diagnosesRouter from './routes/diagnosesRouter';
+import patientsRouter from './routes/patientsRouter';
 
 const app = express();
 app.use(cors(), express.json());
@@ -13,6 +15,7 @@ app.get('/api/ping', (_req, res) => {
 });
 
 app.use('/api/diagnoses', diagnosesRouter);
+app.use('/api/patients', patientsRouter);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);

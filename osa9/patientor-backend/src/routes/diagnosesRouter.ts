@@ -1,14 +1,10 @@
 import express from 'express';
-import diaryService from '../services/diagnoseService';
+import diagnosesService from '../services/diagnoseService';
 
 const router = express.Router();
 
 router.get('/', (_req, res) => {
-  res.send(diaryService.getDiagnoses());
-});
-
-router.post('/', (_req, res) => {
-  res.send('Saving a diagnosis!');
+  res.send(diagnosesService.getDiagnoses());
 });
 
 export default router;
