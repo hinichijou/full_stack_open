@@ -1,6 +1,11 @@
 import patients from '../../data/patients';
+import { v1 as uuid } from 'uuid';
 
-import { NonSensitivePatientEntry, PatientEntry } from '../types';
+import {
+  NonSensitivePatientEntry,
+  PatientEntry,
+  NewPatientEntry,
+} from '../types';
 
 const getPatients = (): PatientEntry[] => {
   return patients;
@@ -16,7 +21,18 @@ const getNonSensitivePatients = (): NonSensitivePatientEntry[] => {
   }));
 };
 
+const addPatient = (entry: NewPatientEntry): PatientEntry => {
+  const newPatientEntry = {
+    id: uuid(),
+    ...entry,
+  };
+
+  patients.push(newPatientEntry);
+  return newPatientEntry;
+};
+
 export default {
   getPatients,
   getNonSensitivePatients,
+  addPatient,
 };

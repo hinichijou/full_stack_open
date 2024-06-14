@@ -1,0 +1,33 @@
+POST http://localhost:3001/api/patients
+Content-Type: application/json
+
+{
+  "name": "Marty McFly",
+  "dateOfBirth": "1968-07-09",
+  "ssn": "090768-122B",
+  "gender": "male",
+  "occupation": "Time traveler"
+}
+
+### Should fail date validation
+POST http://localhost:3001/api/patients
+Content-Type: application/json
+
+{
+  "name": "Masa",
+  "dateOfBirth": "Männä vuonna",
+  "ssn": "090768-122B",
+  "gender": "male",
+  "occupation": "Beer enthusiast"
+}
+### Should fail gender validation
+POST http://localhost:3001/api/patients
+Content-Type: application/json
+
+{
+  "name": "Masa",
+  "dateOfBirth": "1968-07-09",
+  "ssn": "090768-122B",
+  "gender": "sammakkomies",
+  "occupation": "Beer enthusiast"
+}
