@@ -2,12 +2,15 @@ import { CoursePart, CoursePartDescription } from "../types";
 import { assertNever } from "../utils";
 
 const Part = ({ part }: { part: CoursePart }) => {
+  //div cannot appear as child of p but span can. Something about HTML semantics
+  const diarySpanStyle = { display: "block" };
+
   const getHeaderElement = (part: CoursePart): JSX.Element => (
-    <div>
+    <span style={diarySpanStyle}>
       <b>
         {part.name} {part.exerciseCount}
       </b>
-    </div>
+    </span>
   );
 
   // const getElementWithTags = (
@@ -19,9 +22,9 @@ const Part = ({ part }: { part: CoursePart }) => {
   // };
 
   const getDescriptionElement = (part: CoursePartDescription): JSX.Element => (
-    <div>
+    <span style={diarySpanStyle}>
       <i>{part.description}</i>
-    </div>
+    </span>
   );
 
   const getContent = (part: CoursePart): JSX.Element => {
