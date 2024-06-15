@@ -1,26 +1,15 @@
-import Total from './components/Total'
-import Content from './components/Content'
-import Header from './components/Header'
-import { CoursePart } from './types';
+import Total from "./components/Total";
+import Content from "./components/Content";
+import Header from "./components/Header";
+import courseParts from "../data/courseparts";
 
 const App = () => {
   const courseName = "Half Stack application development";
-  const courseParts: CoursePart[] = [
-    {
-      name: "Fundamentals",
-      exerciseCount: 10
-    },
-    {
-      name: "Using props to pass data",
-      exerciseCount: 7
-    },
-    {
-      name: "Deeper type usage",
-      exerciseCount: 14
-    }
-  ];
 
-  const totalExercises = courseParts.reduce((sum, part) => sum + part.exerciseCount, 0);
+  const totalExercises = courseParts.reduce(
+    (sum, part) => sum + part.exerciseCount,
+    0
+  );
 
   return (
     <div>

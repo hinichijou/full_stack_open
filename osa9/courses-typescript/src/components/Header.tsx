@@ -3,11 +3,9 @@ export interface HeaderProps {
   level: keyof HTMLElementTagNameMap;
 }
 
-const Header = ({text, level}: HeaderProps) => {
-  const Level = level
-  return (
-    <Level>{text}</Level>
-  )
-}
+const Header = ({ text, level }: HeaderProps) => {
+  const Level = level;
+  return <Level>{text}</Level>;
+};
 
-export default Header
+export default Header;

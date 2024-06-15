@@ -1,4 +1,5 @@
 import { CoursePart } from "../types";
+import Part from "./Part";
 
 const Content = ({ parts }: { parts: CoursePart[] }) => {
   return (
@@ -10,12 +11,4 @@ const Content = ({ parts }: { parts: CoursePart[] }) => {
   );
 };
 
-const Part = ({ part }: {part: CoursePart}) => {
-  return (
-    <p>
-      {part.name} {part.exerciseCount}
-    </p>
-  );
-};
-
-export default Content
+export default Content;
