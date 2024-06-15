@@ -4,5 +4,6 @@
     "eslint.workingDirectories": [
     "./osa9/bmi",
     "./osa9/patientor-backend",
+    "./osa9/courses-typescript",
   ]
 }
