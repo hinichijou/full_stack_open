@@ -1,13 +1,32 @@
-import { NewPatientEntry, Gender } from './types';
+import { NewPatientEntry, Gender, Entry } from './types';
 
 const isString = (text: unknown): text is string => {
   return typeof text === 'string' || text instanceof String;
 };
 
-const isStringArray = (array: unknown): array is string[] => {
+const isEntry = (entry: unknown): entry is Entry => {
+  return (
+    entry != null &&
+    entry != undefined &&
+    typeof entry === 'object' &&
+    'id' in entry &&
+    'description' in entry &&
+    'date' in entry &&
+    'specialist' in entry &&
+    'type' in entry &&
+    isString(entry.id) &&
+    isString(entry.description) &&
+    isString(entry.date) &&
+    isDate(entry.date) &&
+    isString(entry.specialist) &&
+    isString(entry.type)
+  );
+};
+
+const isEntryArray = (array: unknown): array is Entry[] => {
   if (!Array.isArray(array)) return false;
 
-  if (array.some((v) => typeof v !== 'string')) return false;
+  if (array.some((v) => !isEntry(v))) return false;
 
   return true;
 };
@@ -44,8 +63,8 @@ const parseGender = (gender: unknown): Gender => {
   return gender;
 };
 
-const parseStringArray = (array: unknown, message: string): string[] => {
-  if (!isStringArray(array)) {
+const parseEntryArray = (array: unknown, message: string): Entry[] => {
+  if (!isEntryArray(array)) {
     throw new Error(message);
   }
   return array;
@@ -73,7 +92,7 @@ const toNewPatientEntry = (object: unknown): NewPatientEntry => {
         object.occupation,
         'Incorrect or missing occupation'
       ),
-      entries: parseStringArray(object.entries, 'Incorrect or missing entries'),
+      entries: parseEntryArray(object.entries, 'Incorrect or missing entries'),
     };
 
     return newEntry;
