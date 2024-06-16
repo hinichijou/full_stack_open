@@ -1,4 +1,4 @@
-export interface HeaderProps {
+interface HeaderProps {
   text: string;
   level: keyof HTMLElementTagNameMap;
 }
