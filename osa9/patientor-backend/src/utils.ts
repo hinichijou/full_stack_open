@@ -4,6 +4,14 @@ const isString = (text: unknown): text is string => {
   return typeof text === 'string' || text instanceof String;
 };
 
+const isStringArray = (array: unknown): array is string[] => {
+  if (!Array.isArray(array)) return false;
+
+  if (array.some((v) => typeof v !== 'string')) return false;
+
+  return true;
+};
+
 const isDate = (date: string): boolean => {
   return Boolean(Date.parse(date));
 };
@@ -36,6 +44,13 @@ const parseGender = (gender: unknown): Gender => {
   return gender;
 };
 
+const parseStringArray = (array: unknown, message: string): string[] => {
+  if (!isStringArray(array)) {
+    throw new Error(message);
+  }
+  return array;
+};
+
 const toNewPatientEntry = (object: unknown): NewPatientEntry => {
   if (!object || typeof object !== 'object') {
     throw new Error('Incorrect or missing data');
@@ -46,7 +61,8 @@ const toNewPatientEntry = (object: unknown): NewPatientEntry => {
     'dateOfBirth' in object &&
     'ssn' in object &&
     'gender' in object &&
-    'occupation' in object
+    'occupation' in object &&
+    'entries' in object
   ) {
     const newEntry: NewPatientEntry = {
       name: parseString(object.name, 'Incorrect or missing name'),
@@ -57,6 +73,7 @@ const toNewPatientEntry = (object: unknown): NewPatientEntry => {
         object.occupation,
         'Incorrect or missing occupation'
       ),
+      entries: parseStringArray(object.entries, 'Incorrect or missing entries'),
     };
 
     return newEntry;
