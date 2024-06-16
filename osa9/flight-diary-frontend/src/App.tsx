@@ -11,7 +11,7 @@ import { NotificationDispatchContext } from "./components/NotificationProvider";
 
 function App() {
   const [diaries, setDiaries] = useState<Diary[]>([]);
-  const { showErrorMessage: showErrorMessage } = useContext(
+  const { showSuccessMessage, showErrorMessage } = useContext(
     NotificationDispatchContext
   );
 
@@ -25,6 +25,7 @@ function App() {
     createDiary(newDiary)
       .then((data) => {
         setDiaries(diaries.concat(data));
+        showSuccessMessage("Successfully added diary for date: " + data.date);
       })
       .catch((error) => {
         let errorMessage = "Something went wrong";

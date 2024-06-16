@@ -1,8 +1,9 @@
 import { useContext, useState } from "react";
 
-import { NewDiary } from "../types";
+import { NewDiary, Visibility, Weather } from "../types";
 import { checkIfStringEmpty } from "../utils/functions";
 import Input from "./Input";
+import RadioInputGroup from "./RadioInputGroup";
 import { NotificationDispatchContext } from "./NotificationProvider";
 
 const AddNewSection = ({
@@ -11,8 +12,8 @@ const AddNewSection = ({
   createDiary: (diary: NewDiary) => void;
 }) => {
   const [newDate, setNewDate] = useState("");
-  const [newVisibility, setNewVisibility] = useState("");
-  const [newWeather, setNewWeather] = useState("");
+  const [newVisibility, setNewVisibility] = useState<Visibility | undefined>();
+  const [newWeather, setNewWeather] = useState<Weather | undefined>();
   const [newComment, setNewComment] = useState("");
   const { showErrorMessage: showErrorMessage } = useContext(
     NotificationDispatchContext
@@ -23,12 +24,12 @@ const AddNewSection = ({
 
     if (
       checkIfStringEmpty(newDate) ||
-      checkIfStringEmpty(newVisibility) ||
-      checkIfStringEmpty(newWeather) ||
+      !newVisibility ||
+      !newWeather ||
       checkIfStringEmpty(newComment)
     ) {
       showErrorMessage(
-        "Please add a date, time, weather and comment for the entry"
+        "Please add a date, visibility, weather and comment for the entry"
       );
       return;
     }
@@ -41,8 +42,8 @@ const AddNewSection = ({
     });
 
     setNewDate("");
-    setNewVisibility("");
-    setNewWeather("");
+    setNewVisibility(undefined);
+    setNewWeather(undefined);
     setNewComment("");
   };
 
@@ -51,24 +52,22 @@ const AddNewSection = ({
       <form onSubmit={createNewDiary}>
         <Input
           header={"date"}
-          type={"text"}
+          type={"date"}
           value={newDate}
           name={"date"}
           handleChange={(event) => setNewDate(event.target.value)}
         />
-        <Input
-          header={"visibility"}
-          type={"text"}
-          value={newVisibility}
+        <RadioInputGroup
+          e={Object.values(Visibility)}
           name={"visibility"}
-          handleChange={(event) => setNewVisibility(event.target.value)}
+          currentValue={newVisibility?.toString()}
+          setValue={(value) => setNewVisibility(value as Visibility)}
         />
-        <Input
-          header={"weather"}
-          type={"text"}
-          value={newWeather}
+        <RadioInputGroup
+          e={Object.values(Weather)}
           name={"weather"}
-          handleChange={(event) => setNewWeather(event.target.value)}
+          currentValue={newWeather?.toString()}
+          setValue={(value) => setNewWeather(value as Weather)}
         />
         <Input
           header={"comment"}
