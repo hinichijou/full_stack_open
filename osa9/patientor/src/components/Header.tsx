@@ -3,7 +3,7 @@ import { Typography, TypographyTypeMap } from "@mui/material";
 interface HeaderProps {
   text: string;
   level: TypographyTypeMap["props"]["variant"];
-  display: TypographyTypeMap["props"]["display"];
+  display?: TypographyTypeMap["props"]["display"];
 }
 
 const Header = ({ text, level, display }: HeaderProps) => {
