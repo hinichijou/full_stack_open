@@ -1,14 +1,21 @@
+import { useContext } from "react";
 import { List, ListItem } from "@mui/material";
 
 import { Entry } from "../../types";
 import Header from "../Header";
 import Text from "../Text";
+import { DiagnosisContext } from "../../App";
 
 const Entries = ({ entries }: { entries: Entry[] }) => {
-  //Possibly unnecessary:
-  //React Router v6 uses the new History API to manage the browser history, which allows it to maintain the state even when the page is refreshed.
-  //This means that the components and their states will be preserved when the user refreshes the page, as long as the URL remains the same.
+  const diagnoses = useContext(DiagnosisContext);
+
   if (!entries || entries.length === 0) return null;
+
+  const getDiagnosisWithCode = (code: string) => {
+    if (!diagnoses) return null;
+    const diagnosis = diagnoses.find((d) => d.code === code);
+    return diagnosis ? diagnosis.name : null;
+  };
 
   const entriesElements = [];
 
@@ -46,7 +53,10 @@ const Entries = ({ entries }: { entries: Entry[] }) => {
             sx={{ display: "list-item", height: 30 }}
             key={entry.id + code}
           >
-            {code}
+            <Text
+              text={`${code}: ${getDiagnosisWithCode(code)}`}
+              variant="body2"
+            />
           </ListItem>
         );
       }
