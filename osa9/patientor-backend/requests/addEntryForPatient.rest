@@ -1,0 +1,278 @@
+### Valid entry post to existing patient id should add the entry to backend
+### Type Hospital
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Type HealthCheck
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-15",
+  "type": "HealthCheck",
+  "specialist": "MD House",
+  "description": "Smokes too much and just doesn't care.",
+  "healthCheckRating": 3
+}
+
+### Type OccupationalHealthcare
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers.",
+  "sickLeave": {"startDate": "2015-06-14", "endDate": "2015-06-15"}
+}
+
+### Type OccupationalHealthcare, no sickleave. Should succeed as sickleave is optional
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers."
+}
+
+### Type HealthCheck, no healthCheckRating. Should fail as healthCheckRating is required
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-15",
+  "type": "HealthCheck",
+  "specialist": "MD House",
+  "description": "Smokes too much and just doesn't care."
+}
+
+### Type Hospital, no discharge. Should fail as discharge is required
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee."
+}
+
+### Any of the basic fields missing should result in an error
+### Missing date
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Missing type
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Missing specialist
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "date": "2015-06-16",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Missing description
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "date": "2015-06-16",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### diagnosisCodes optional, this should pass
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "type": "Hospital",
+  "date": "2015-06-16",
+  "specialist": "MD House",
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Missing discharge date, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "criteria": "Knee has healed."
+  }
+}
+
+### Missing discharge criteria, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16"
+  }
+}
+
+### Missing sickLeave startDate, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers.",
+  "sickLeave": {"endDate": "2015-06-15"}
+}
+
+### Missing sickLeave endDate, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers.",
+  "sickLeave": {"startDate": "2015-06-14"}
+}
+
+### Wrong type of healthCheckRating, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-15",
+  "type": "HealthCheck",
+  "specialist": "MD House",
+  "description": "Smokes too much and just doesn't care.",
+  "healthCheckRating": "huono"
+}
+
+### Wrong type of discharge date, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "eilen",
+    "criteria": "Knee has healed."
+  }
+}
+
+### Wrong type of start date, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers.",
+  "sickLeave": {"startDate": "eilen", "endDate": "2015-06-15"}
+}
+
+### Wrong type of end date, should fail
+POST http://localhost:3001/api/patients/d2773336-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-14",
+  "type": "OccupationalHealthcare",
+  "specialist": "MD House",
+  "employerName": "CIA",
+  "description": "Hooked on painkillers.",
+  "sickLeave": {"startDate": "2015-06-14", "endDate": "tänään"}
+}
+
+### Test that the id parameter works
+POST http://localhost:3001/api/patients/d2773822-f723-11e9-8f0b-362b9e155667/entries
+Content-Type: application/json
+
+{
+  "date": "2015-06-16",
+  "type": "Hospital",
+  "specialist": "MD House",
+  "diagnosisCodes": ["F43.2", "L20"],
+  "description": "Shattered knee.",
+  "discharge": {
+    "date": "2016-01-16",
+    "criteria": "Knee has healed."
+  }
+}

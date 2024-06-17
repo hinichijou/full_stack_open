@@ -5,6 +5,8 @@ import {
   NonSensitivePatientEntry,
   PatientEntry,
   NewPatientEntry,
+  EntryWithoutId,
+  Entry,
 } from '../types';
 
 const getPatients = (): PatientEntry[] => {
@@ -36,9 +38,24 @@ const findById = (id: string): PatientEntry | undefined => {
   return patient;
 };
 
+const addEntry = (id: string, entry: EntryWithoutId): Entry => {
+  const patient = findById(id);
+
+  if (!patient) throw new Error('Patient not found');
+
+  const newEntry = {
+    id: uuid(),
+    ...entry,
+  };
+
+  patient.entries.push(newEntry);
+  return newEntry;
+};
+
 export default {
   getPatients,
   getNonSensitivePatients,
   addPatient,
   findById,
+  addEntry,
 };
