@@ -7,6 +7,8 @@ interface Props {
   display?: TypographyTypeMap["props"]["display"];
   marginLeft?: number;
   marginRight?: number;
+  marginTop?: number;
+  marginBottom?: number;
 }
 
 const Text = ({
@@ -16,6 +18,8 @@ const Text = ({
   display,
   marginLeft,
   marginRight,
+  marginTop,
+  marginBottom,
 }: Props) => {
   return (
     <Typography
@@ -24,6 +28,8 @@ const Text = ({
       display={display}
       ml={marginLeft}
       mr={marginRight}
+      mt={marginTop}
+      mb={marginBottom}
     >
       {text}
     </Typography>
