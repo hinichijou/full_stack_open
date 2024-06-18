@@ -13,7 +13,7 @@ export interface UseFieldType<T> {
   name: string;
   type: React.HTMLInputTypeAttribute;
   required: boolean;
-  value: T | undefined;
+  value: T;
   handleChange: (
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => void;

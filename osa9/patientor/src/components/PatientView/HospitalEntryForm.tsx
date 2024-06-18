@@ -2,15 +2,27 @@ import { useField } from "../../hooks";
 import Input from "../Input";
 
 const HospitalEntryForm = () => {
-  const discharge = useField<Date>({
+  const dischargeDate = useField<Date>({
     header: "Discharge date",
-    name: "discharge",
+    name: "dischargeDate",
     initialValue: new Date(),
     type: "date",
     required: true,
   });
 
-  return <Input<Date> {...discharge} />;
+  const dischargeCriteria = useField<string>({
+    header: "Discharge criteria",
+    name: "dischargeCriteria",
+    initialValue: "",
+    required: true,
+  });
+
+  return (
+    <>
+      <Input<Date> {...dischargeDate} />{" "}
+      <Input<string> {...dischargeCriteria} />
+    </>
+  );
 };
 
 export default HospitalEntryForm;

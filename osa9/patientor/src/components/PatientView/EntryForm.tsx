@@ -1,7 +1,7 @@
 import { FormEvent, useContext, useState } from "react";
 import { Autocomplete, Box, Button, TextField } from "@mui/material";
 
-import { Diagnosis, EntryType, EntryWithoutId } from "../../types";
+import { EntryType, EntryWithoutId, HealthCheckRating } from "../../types";
 import { assertNever } from "../../utils";
 import Header from "../Header";
 import Input from "../Input";
@@ -14,9 +14,11 @@ import { DiagnosisContext } from "../../App";
 
 const EntryForm = ({
   entryType,
+  submitForm,
   cancelForm,
 }: {
   entryType: EntryType;
+  submitForm: (entry: EntryWithoutId) => void;
   cancelForm: () => void;
 }) => {
   const description = useField<string>({
@@ -39,22 +41,10 @@ const EntryForm = ({
     required: true,
   });
   const [selectedDiagnosisCodes, setSelectedDiagnosisCodes] = useState<
-    Diagnosis[]
+    string[]
   >([]);
 
   const diagnoses = useContext(DiagnosisContext);
-
-  // const diagnosisItems = [];
-
-  // if (diagnoses) {
-  //   for (const d of diagnoses) {
-  //     diagnosisItems.push(
-  //       <MenuItem value={d.code} key={d.code}>
-  //         {`${d.code}: ${d.name}`}
-  //       </MenuItem>
-  //     );
-  //   }
-  // }
 
   const inputFields = [
     <Input<string> {...description} key={"DescriptionForm"} />,
@@ -64,8 +54,8 @@ const EntryForm = ({
       multiple
       key={"DiagnosisCodesSelect"}
       id="diagnosiscodes"
-      options={diagnoses ? diagnoses : []}
-      getOptionLabel={(option) => option.code}
+      options={diagnoses ? diagnoses.map((d) => d.code) : []}
+      getOptionLabel={(option) => option}
       value={selectedDiagnosisCodes}
       onChange={(_event, newInputValue) => {
         setSelectedDiagnosisCodes(newInputValue);
@@ -102,6 +92,42 @@ const EntryForm = ({
 
   const sendForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (!event.currentTarget) return;
+
+    const newEntry: EntryWithoutId = {
+      description: description.value,
+      date: date.value,
+      specialist: specialist.value,
+      type: entryType,
+      diagnosisCodes: selectedDiagnosisCodes,
+      ...(entryType === EntryType.Hospital &&
+        event.currentTarget.dischargeDate &&
+        event.currentTarget.dischargeCriteria && {
+          discharge: {
+            date: event.currentTarget.dischargeDate.value,
+            criteria: event.currentTarget.dischargeCriteria.value,
+          },
+        }),
+      ...(entryType === EntryType.HealthCheck &&
+        event.currentTarget.healthCheckRating && {
+          healthCheckRating:
+            HealthCheckRating[event.currentTarget.healthCheckRating.value],
+        }),
+      ...(entryType === EntryType.OccupationalHealthcare &&
+        event.currentTarget.employerName &&
+        event.currentTarget.sickLeaveStart &&
+        event.currentTarget.sickLeaveEnd && {
+          employerName: event.currentTarget.employerName.value,
+          sickLeave: {
+            startDate: event.currentTarget.sickLeaveStart.value,
+            endDate: event.currentTarget.sickLeaveEnd.value,
+          },
+        }),
+    };
+
+    //console.log(newEntry);
+    submitForm(newEntry);
   };
 
   return (

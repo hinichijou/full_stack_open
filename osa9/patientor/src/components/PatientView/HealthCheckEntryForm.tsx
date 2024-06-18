@@ -29,6 +29,7 @@ const HealthCheckEntryForm = () => {
       <Select
         labelId="rating-select-label"
         label="Health check rating"
+        name="healthCheckRating"
         value={selectedHealthCheckRating ? selectedHealthCheckRating : ""}
         required={true}
         onChange={(event) => {
